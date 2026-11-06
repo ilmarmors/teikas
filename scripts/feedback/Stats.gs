@@ -80,6 +80,7 @@ function statsApi(path,params) {
   if (!token) throw new Error('unavailable');
   const query = Object.keys(params || {}).map(key=>encodeURIComponent(key)+'='+encodeURIComponent(params[key])).join('&');
   const url = 'https://ludhc.goatcounter.com/api/v0/' + path + (query ? '?' + query : '');
+  if (url.length > 2000) throw new Error('unavailable');
   const response = UrlFetchApp.fetch(url,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},muteHttpExceptions:true});
   if (response.getResponseCode() !== 200) {
     // Owner-only diagnostic: never log the token or a successful statistics payload.
@@ -109,8 +110,35 @@ function statsPathIds() {
   throw new Error('unavailable');
 }
 
+// Use one complete path filter: summing path batches would double-count visitors.
+function statsDimension(kind,ids,start,end) {
+  if (!['sizes','locations'].includes(kind)) throw new Error('invalid');
+  if (!ids.length) return [];
+  const params={start,end,include_paths:ids.join(','),limit:100,offset:0};
+  const query=Object.keys(params).map(key=>encodeURIComponent(key)+'='+encodeURIComponent(params[key])).join('&');
+  // Fail closed rather than drop paths or accidentally request whole-DHC statistics.
+  if (query.length > 1900) throw new Error('unavailable');
+  const cache=CacheService.getScriptCache(),key='stats-filter-supported:v1:'+kind;
+  if (!cache.get(key)) {
+    Utilities.sleep(300);
+    const probe=statsApi('stats/'+kind,Object.assign({},params,{include_paths:'-1'}));
+    if (!Array.isArray(probe.stats) || probe.stats.some(item=>Number(item.count)>0)) throw new Error('unavailable');
+    cache.put(key,'1',3600);
+  }
+  const items=[];
+  for (let page=0;page<20;page++) {
+    Utilities.sleep(300);
+    const data=statsApi('stats/'+kind,params);
+    if (!Array.isArray(data.stats) || (data.more && !data.stats.length)) throw new Error('unavailable');
+    items.push(...data.stats.map(item=>({id:String(item.id || ''),name:String(item.name || ''),count:Math.max(0,Number(item.count)||0)})));
+    if (!data.more) return items;
+    params.offset+=data.stats.length;
+  }
+  throw new Error('unavailable');
+}
+
 function statsVisits(days) {
-  const cache = CacheService.getScriptCache(), key = 'stats-visits:v3:' + days, saved = cache.get(key);
+  const cache = CacheService.getScriptCache(), key = 'stats-visits:v4:' + days, saved = cache.get(key);
   if (saved) return JSON.parse(saved);
   const today = Utilities.formatDate(new Date(),'Europe/Riga','yyyy-MM-dd');
   const last = new Date(today+'T00:00:00Z'), first = new Date(last);
@@ -150,6 +178,9 @@ function statsVisits(days) {
   });
   const result = {sections:Object.keys(sections).map(key=>({key,count:sections[key]})),asOf:new Date().toISOString(),days,total:pages.reduce((sum,page)=>sum+page.count,0),pageCount:pages.length,
     daily:Object.keys(daily).sort().map(day=>({day,count:daily[day]})),pages:pages.sort((a,b)=>b.count-a.count).slice(0,50)};
+  for (const [field,kind] of [['screens','sizes'],['countries','locations']]) {
+    try { result[field]=statsDimension(kind,ids,start,end); } catch (_) { result[field]=null; }
+  }
   const serialized=JSON.stringify(result);
   // CacheService has a 100 KB value limit; a long history must still be returned.
   if (serialized.length < 45000) cache.put(key,serialized,120);
@@ -158,7 +189,8 @@ function statsVisits(days) {
 
 // Run once as project owner to authorise the GoatCounter connection and check the key.
 function checkTeikasStatsConnection() {
-  const data = statsApi('paths',{Limit:1});
-  console.log('GoatCounter connection OK; read-statistics permission confirmed.');
-  return Boolean(data.paths);
+  statsApi('paths',{Limit:1});
+  const data=statsVisits(7);
+  console.log('GoatCounter connection OK; TEIKAS visits: '+data.total+'; screens available: '+Array.isArray(data.screens)+'; countries available: '+Array.isArray(data.countries));
+  return true;
 }

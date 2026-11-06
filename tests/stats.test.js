@@ -71,3 +71,20 @@ test('GoatCounter failures log the HTTP status without exposing the API token',(
  assert.throws(()=>c.statsApi('paths',{Limit:1}),/unavailable/);
  assert.equal(logs.length,1);assert.match(logs[0],/HTTP 403/);assert.ok(!logs[0].includes('test-key'));assert.match(logs[0],/redacted/);
 });
+
+test('country breakdown applies the complete TEIKAS path scope to every page',()=>{
+ const {context:c}=gateway(),requests=[];
+ c.statsApi=(path,params)=>{requests.push({path,...params});return params.include_paths==='-1'?{stats:[]}:{stats:[{id:params.offset?'EE':'LV',name:'Country',count:2}],more:!params.offset};};
+ const items=c.statsDimension('locations',[2,4],'2026-01-01','2026-11-06');
+ assert.deepEqual(Array.from(items,item=>item.id),['LV','EE']);
+ assert.ok(requests.every(request=>request.path==='stats/locations'));
+ assert.deepEqual(requests.map(request=>request.include_paths),['-1','2,4','2,4']);
+ assert.deepEqual(requests.map(request=>request.offset),[0,0,1]);
+});
+test('breakdowns fail closed when the service ignores path filters',()=>{
+ const {context:c}=gateway();let calls=0;
+ c.statsApi=()=>{calls++;return{stats:[{id:'LV',count:99}]};};
+ assert.throws(()=>c.statsDimension('locations',[2,4],'2026-01-01','2026-11-06'),/unavailable/);assert.equal(calls,1);
+ assert.deepEqual(Array.from(c.statsDimension('sizes',[],'','')),[]);assert.equal(calls,1);
+ assert.throws(()=>c.statsDimension('sizes',Array.from({length:1000},(_,i)=>i),'2026-01-01','2026-11-06'),/unavailable/);assert.equal(calls,1);
+});

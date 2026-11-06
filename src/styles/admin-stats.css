@@ -21,3 +21,6 @@
 .stats-report-link{overflow-wrap:anywhere;font-size:.75rem}
 .admin-stats [hidden]{display:none!important}
 @media(max-width:600px){.admin-stats-summary{grid-template-columns:1fr}.admin-stats .view-switch{flex-wrap:wrap}.admin-stats .view-tools{gap:.6rem}.stats-panel{padding:1rem}}
+
+.stats-breakdowns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+@media(max-width:600px){.stats-breakdowns{grid-template-columns:1fr;gap:0}}

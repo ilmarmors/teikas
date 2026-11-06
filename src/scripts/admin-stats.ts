@@ -1,6 +1,7 @@
 export {};
 type VisitPage={path:string;title:string;count:number};
-type Visits={sections:{key:string;count:number}[];asOf:string;total:number;pageCount:number;daily:{day:string;count:number}[];pages:VisitPage[]};
+type Dimension={id:string;name:string;count:number};
+type Visits={screens?:Dimension[]|null;countries?:Dimension[]|null;sections:{key:string;count:number}[];asOf:string;total:number;pageCount:number;daily:{day:string;count:number}[];pages:VisitPage[]};
 type Report={date:string;kind:string;description:string;page:string;status:string};
 type Response={ok:boolean;asOf?:string;code?:string;token?:string;visits?:Visits|null;visitsError?:string;reports?:{total:number;truncated:boolean;items:Report[]}};
 const root=document.querySelector<HTMLElement>('[data-admin-stats]')!;
@@ -36,7 +37,7 @@ window.addEventListener('message',event=>{
 function message(key:string){el('[data-stats-status]').textContent=key?tr(key):'';}
 function translate(){root.querySelectorAll<HTMLElement>('[data-stat-copy]').forEach(node=>node.textContent=tr(node.dataset.statCopy!));document.title=tr('title')+' – Teikas';el('[data-stats-period-label]').textContent=tr('days'+days);el('[data-stats-tabs]').setAttribute('aria-label',tr('title'));el('[data-stats-day]').setAttribute('aria-label',tr('day'));if(state)render();}
 function setBusy(value:boolean){busy=value;el('[data-stats-workspace]').setAttribute('aria-busy',String(value));el<HTMLButtonElement>('[data-stats-refresh]').disabled=value;el<HTMLButtonElement>('[data-stats-login] button').disabled=value;root.querySelectorAll<HTMLButtonElement>('[data-stats-days]').forEach(button=>button.disabled=value);}
-function clearPrivate(){generation++;token='';state=null;el('[data-stats-workspace]').hidden=true;el('[data-stats-login]').hidden=false;['chart','sections','popular','reports'].forEach(key=>el(`[data-stats-${key}]`).replaceChildren());['total','pages','report-count'].forEach(key=>el(`[data-stats-${key}]`).textContent='—');el('[data-stats-day-label]').textContent='';el('[data-stats-freshness]').textContent='';el('[data-stats-visits-status]').textContent='';el('[data-stats-report-note]').textContent='';el<HTMLInputElement>('[data-stats-report-search]').value='';}
+function clearPrivate(){generation++;token='';state=null;el('[data-stats-workspace]').hidden=true;el('[data-stats-login]').hidden=false;['chart','sections','popular','reports','screens','countries'].forEach(key=>el(`[data-stats-${key}]`).replaceChildren());['total','pages','report-count'].forEach(key=>el(`[data-stats-${key}]`).textContent='—');el('[data-stats-day-label]').textContent='';el('[data-stats-freshness]').textContent='';el('[data-stats-visits-status]').textContent='';el('[data-stats-report-note]').textContent='';el<HTMLInputElement>('[data-stats-report-search]').value='';}
 async function load(){
  if(!token||busy)return;
  const current=token,version=generation;setBusy(true);message('loading');
@@ -58,7 +59,18 @@ function tab(name:string){activeTab=name;root.querySelectorAll<HTMLButtonElement
 root.querySelectorAll<HTMLButtonElement>('[data-stats-tab]').forEach(button=>button.addEventListener('click',()=>tab(button.dataset.statsTab!)));
 el('[data-stats-tabs]').addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();tab(event.key==='Home'?'visits':event.key==='End'?'reports':activeTab==='visits'?'reports':'visits');el<HTMLButtonElement>(`[data-stats-tab="${activeTab}"]`).focus();}});
 
-function rows(items:{label:string;count:number;path?:string}[]){return items.length?`<table><thead><tr><th scope="col">${tr('page')}</th><th scope="col">${tr('visits')}</th></tr></thead><tbody>${items.map(item=>`<tr><td>${item.path?`<a href="https://dhc.lu.lv${esc(item.path)}" target="_blank" rel="noopener noreferrer">${esc(item.label)}</a>`:esc(item.label)}</td><td>${format(item.count)}</td></tr>`).join('')}</tbody></table>`:`<p class="search-help">${tr('noVisits')}</p>`;}
+function rows(items:{label:string;count:number;path?:string}[],heading=tr('page')){return items.length?`<table><thead><tr><th scope="col">${esc(heading)}</th><th scope="col">${tr('visits')}</th></tr></thead><tbody>${items.map(item=>`<tr><td>${item.path?`<a href="https://dhc.lu.lv${esc(item.path)}" target="_blank" rel="noopener noreferrer">${esc(item.label)}</a>`:esc(item.label)}</td><td>${format(item.count)}</td></tr>`).join('')}</tbody></table>`:`<p class="search-help">${tr('noVisits')}</p>`;}
+function dimensionRows(items:Dimension[]|null|undefined,kind:'screens'|'countries'){
+ if(!items)return `<p class="search-help">${tr('breakdownUnavailable')}</p>`;
+ const regions=new Intl.DisplayNames([lang()],{type:'region'});
+ return rows(items.map(item=>{
+  let label=item.name||tr('unknown');
+  if(kind==='screens')label=['phone','tablet','desktop','desktophd','unknown'].includes(item.id)?tr('screen_'+item.id):item.name||item.id||tr('unknown');
+  else if(/^[A-Za-z]{2}$/.test(item.id))label=regions.of(item.id.toUpperCase())||label;
+  return {label,count:item.count};
+ }).sort((a,b)=>b.count-a.count),tr(kind==='screens'?'screenType':'country'));
+}
+
 function render(){
  if(!state)return;
  const visits=state.visits;
@@ -73,6 +85,8 @@ function render(){
   el('[data-stats-sections]').innerHTML=rows(visits.sections.map(item=>({label:tr(item.key),count:item.count})).sort((a,b)=>b.count-a.count));
   el('[data-stats-popular]').innerHTML=rows(visits.pages.map(page=>({label:page.title,path:page.path,count:page.count})));
  }else{['chart','sections','popular'].forEach(key=>el(`[data-stats-${key}]`).replaceChildren());el('[data-stats-day-label]').textContent='';}
+ el('[data-stats-screens]').innerHTML=dimensionRows(visits?.screens,'screens');
+ el('[data-stats-countries]').innerHTML=dimensionRows(visits?.countries,'countries');
  renderReports();window.dispatchEvent(new Event('lucide-refresh'));
 }
 function selectedDay(){const day=state?.visits?.daily[Number(el<HTMLInputElement>('[data-stats-day]').value)];if(!day)return;el('[data-stats-day-label]').textContent=new Date(day.day+'T12:00:00Z').toLocaleDateString(lang(),{timeZone:'Europe/Riga'})+' · '+format(day.count)+' '+tr('visits').toLocaleLowerCase();const all=state!.visits!.daily,index=Number(el<HTMLInputElement>('[data-stats-day]').value),max=Math.max(1,...all.map(item=>item.count)),point=el('[data-day-point]');point.setAttribute('cx',String(35+index/Math.max(1,all.length-1)*830));point.setAttribute('cy',String(190-day.count/max*160));}

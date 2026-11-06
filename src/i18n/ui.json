@@ -3473,5 +3473,60 @@
     "lv": "Atvērt personas profilu garamantas.lv",
     "de": "Personenprofil auf garamantas.lv öffnen",
     "en": "Open person profile on garamantas.lv"
+  },
+  "adminStats.screens": {
+    "lv": "Ekrāni",
+    "de": "Bildschirme",
+    "en": "Screens"
+  },
+  "adminStats.countries": {
+    "lv": "Valstis",
+    "de": "Länder",
+    "en": "Countries"
+  },
+  "adminStats.screenType": {
+    "lv": "Ekrāna veids",
+    "de": "Bildschirmtyp",
+    "en": "Screen type"
+  },
+  "adminStats.country": {
+    "lv": "Valsts",
+    "de": "Land",
+    "en": "Country"
+  },
+  "adminStats.screen_phone": {
+    "lv": "Telefoni",
+    "de": "Smartphones",
+    "en": "Phones"
+  },
+  "adminStats.screen_tablet": {
+    "lv": "Planšetdatori",
+    "de": "Tablets",
+    "en": "Tablets"
+  },
+  "adminStats.screen_desktop": {
+    "lv": "Datoru ekrāni",
+    "de": "Computerbildschirme",
+    "en": "Computer screens"
+  },
+  "adminStats.screen_desktophd": {
+    "lv": "Lieli datoru ekrāni",
+    "de": "Große Computerbildschirme",
+    "en": "Large computer screens"
+  },
+  "adminStats.screen_unknown": {
+    "lv": "Nezināms ekrāns",
+    "de": "Unbekannter Bildschirm",
+    "en": "Unknown screen"
+  },
+  "adminStats.unknown": {
+    "lv": "Nav zināms",
+    "de": "Unbekannt",
+    "en": "Unknown"
+  },
+  "adminStats.breakdownUnavailable": {
+    "lv": "Šis sadalījums pašlaik nav pieejams.",
+    "de": "Diese Aufschlüsselung ist derzeit nicht verfügbar.",
+    "en": "This breakdown is currently unavailable."
   }
 }
