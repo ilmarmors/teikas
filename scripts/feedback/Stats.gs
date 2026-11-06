@@ -81,7 +81,13 @@ function statsApi(path,params) {
   const query = Object.keys(params || {}).map(key=>encodeURIComponent(key)+'='+encodeURIComponent(params[key])).join('&');
   const url = 'https://ludhc.goatcounter.com/api/v0/' + path + (query ? '?' + query : '');
   const response = UrlFetchApp.fetch(url,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},muteHttpExceptions:true});
-  if (response.getResponseCode() !== 200) throw new Error('unavailable');
+  if (response.getResponseCode() !== 200) {
+    // Owner-only diagnostic: never log the token or a successful statistics payload.
+    let reason='';
+    try { reason=String(JSON.parse(response.getContentText()).error || '').split(token).join('[redacted]').slice(0,240); } catch (_) {}
+    console.warn('GoatCounter HTTP '+response.getResponseCode()+(reason?': '+reason:''));
+    throw new Error('unavailable');
+  }
   return JSON.parse(response.getContentText());
 }
 

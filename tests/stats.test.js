@@ -63,3 +63,11 @@ test('all-time visits include history older than a year and fill missing days',(
  const result=c.statsVisits(0);assert.equal(requestedStart,'1970-01-01T00:00:00.000Z');assert.equal(result.total,8);assert.equal(result.daily[0].day,'2020-01-01');assert.equal(result.daily[1].count,0);assert.equal(result.daily[2].count,5);assert.ok(result.daily.length>365);
  const token=g.post({action:'stats-login',password:'test-only-password'}).data.token;assert.equal(g.post({action:'stats-read',token,days:0}).data.ok,true);
 });
+
+test('GoatCounter failures log the HTTP status without exposing the API token',()=>{
+ const {context:c}=gateway(),logs=[];
+ c.console={warn:message=>logs.push(message)};
+ c.UrlFetchApp.fetch=()=>({getResponseCode:()=>403,getContentText:()=>JSON.stringify({error:'Rejected test-key'})});
+ assert.throws(()=>c.statsApi('paths',{Limit:1}),/unavailable/);
+ assert.equal(logs.length,1);assert.match(logs[0],/HTTP 403/);assert.ok(!logs[0].includes('test-key'));assert.match(logs[0],/redacted/);
+});
