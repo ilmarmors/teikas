@@ -1,10 +1,11 @@
+import type {AuthorityLink} from '../lib/garamantas';
 import {matchPerson,textsHref,explorationHrefs,sharedPersonSelectionUrl,createDiscoveryOrder} from './model.js';
 import {decodeSelection} from '../lib/selection.js';
 type Lang='lv'|'de'|'en';
 const ui=JSON.parse(document.querySelector('#ui-translations')!.textContent||'{}') as Record<string,Record<Lang,string>>;
 const copy=Object.fromEntries((['lv','de','en'] as Lang[]).map(lang=>[lang,Object.fromEntries(Object.entries(ui).filter(([key])=>key.startsWith('persons.')).map(([key,value])=>[key.slice(8),value[lang]]))])) as Record<Lang,Record<string,string>>;
 type Group={id:string;label:string;ids:string[];unknown?:boolean};
-type Profile={id:string;name:string;sortName:string;role:'collector'|'narrator';unknown:boolean;gender:string;notes:string;ids:string[];themes:Group[];places:Group[];peers:Group[]};
+type Profile={authorityLinks:AuthorityLink[];id:string;name:string;sortName:string;role:'collector'|'narrator';unknown:boolean;gender:string;notes:string;ids:string[];themes:Group[];places:Group[];peers:Group[]};
 type RecordRow={id:string;titleLv:string;titleDe:string;excerptLv:string;excerptDe:string;chapterLv:string;chapterDe:string;placeId:string;place:string};
 const root=document.querySelector<HTMLElement>('[data-people]')!;
 const {base,profiles,records}=JSON.parse(document.querySelector('#people-data')!.textContent!) as {base:string;profiles:Profile[];records:RecordRow[]};
@@ -90,10 +91,11 @@ function detailsBody(p:Profile){
 
  ${p.notes?`<div class="result-metadata person-source"><p>${t().notes}: ${esc(p.notes)}</p></div>`:''}</div>`;
 }
+function authorityActions(p:Profile){return (p.authorityLinks||[]).map(link=>{const lang=language(),evidence=link.evidence[lang]||link.evidence.lv,key=link.kind==='match'?'authority.match':'authority.possible',label=ui[key][lang],description=`${label} — ${link.name}${link.birth?` (${link.birth})`:''}. ${evidence}`;return `<a class="person-authority-action" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(description)}" data-tooltip="${esc(description)}"><i data-lucide="contact-round" aria-hidden="true"></i></a>`}).join('')}
 function explorationActions(p:Profile){
  const hrefs=explorationHrefs(base,p);
  const actions=[{href:hrefs.map,icon:'map-pin',label:t().map},{href:hrefs.network,icon:'network',label:t().network},{href:hrefs.overview,icon:'chart-no-axes-column',label:t().overview}];
- return `<div class="exploration-actions person-exploration-actions">${actions.map(action=>`<a href="${esc(action.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${action.label}: ${p.name}`)}" data-tooltip="${esc(action.label)}"><i data-lucide="${action.icon}" aria-hidden="true"></i></a>`).join('')}</div>`;
+ return `<div class="exploration-actions person-exploration-actions">${actions.map(action=>`<a href="${esc(action.href)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(`${action.label}: ${p.name}`)}" data-tooltip="${esc(action.label)}"><i data-lucide="${action.icon}" aria-hidden="true"></i></a>`).join('')}${authorityActions(p)}</div>`;
 }
 function saveButton(p:Profile){
  const pinned=saved.has(p.id),action=pinned?t().unpin:t().save;

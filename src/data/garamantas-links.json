@@ -1,0 +1,1448 @@
+{
+  "reviewedAt": "2026-11-08",
+  "persons": {
+    "collector-0002": [
+      {
+        "id": "869269",
+        "name": "Pēteris Abuls",
+        "url": "https://garamantas.lv/lv/person/869269",
+        "kind": "match",
+        "birth": "16.12.1860",
+        "evidence": {
+          "lv": "Kopīgais pseidonīms: Tālivaldis.",
+          "de": "Gemeinsames Pseudonym: Tālivaldis.",
+          "en": "Shared pseudonym: Tālivaldis."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/869269 (Notikumi: Dzimšanas laiks/vieta); https://humma.lv/lv/person/869269 (Pseidonīms)"
+      }
+    ],
+    "collector-0008": [
+      {
+        "id": "876128",
+        "name": "Arvīds Aizsils",
+        "url": "https://garamantas.lv/lv/person/876128",
+        "kind": "match",
+        "birth": "03.09.1904",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Lubāna.",
+          "de": "Gemeinsame Ortsangabe: Lubāna.",
+          "en": "Shared place reference: Lubāna."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/876128 (Notikumi: Darbavieta)"
+      }
+    ],
+    "narrator-0002": [
+      {
+        "id": "876128",
+        "name": "Arvīds Aizsils",
+        "url": "https://garamantas.lv/lv/person/876128",
+        "kind": "match",
+        "birth": "03.09.1904",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Lubāna.",
+          "de": "Gemeinsame Ortsangabe: Lubāna.",
+          "en": "Shared place reference: Lubāna."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/876128 (Notikumi: Darbavieta)"
+      }
+    ],
+    "collector-0012": [
+      {
+        "id": "872195",
+        "name": "Kristaps Alksnis-Zundulis",
+        "url": "https://garamantas.lv/lv/person/872195",
+        "kind": "match",
+        "birth": "04.10.1862",
+        "evidence": {
+          "lv": "Kopīgais pseidonīms: Zundulis.",
+          "de": "Gemeinsames Pseudonym: Zundulis.",
+          "en": "Shared pseudonym: Zundulis."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872195 (Pseidonīms)"
+      }
+    ],
+    "collector-0019": [
+      {
+        "id": "872223",
+        "name": "Marija Andžāne",
+        "url": "https://garamantas.lv/lv/person/872223",
+        "kind": "possible",
+        "birth": "08.09.1909",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Šķaunes pagasts.",
+          "de": "Gemeinsame Ortsangabe: Šķaunes pagasts.",
+          "en": "Shared place reference: Šķaunes pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872223 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "narrator-0015": [
+      {
+        "id": "1395149",
+        "name": "Pēteris Antens",
+        "url": "https://garamantas.lv/lv/person/1395149",
+        "kind": "possible",
+        "birth": "1859",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Smiltene.",
+          "de": "Gemeinsame Ortsangabe: Smiltene.",
+          "en": "Shared place reference: Smiltene."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1395149 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0032": [
+      {
+        "id": "869564",
+        "name": "Cipriāns Apšenieks",
+        "url": "https://garamantas.lv/lv/person/869564",
+        "kind": "possible",
+        "birth": "06.03.1906",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Bērzpils pagasts.",
+          "de": "Gemeinsame Ortsangabe: Bērzpils pagasts.",
+          "en": "Shared place reference: Bērzpils pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/869564 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0042": [
+      {
+        "id": "872274",
+        "name": "Kārlis Roberts Aunings",
+        "url": "https://garamantas.lv/lv/person/872274",
+        "kind": "possible",
+        "birth": "18.06.1834",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Cesvaine.",
+          "de": "Gemeinsame Ortsangabe: Cesvaine.",
+          "en": "Shared place reference: Cesvaine."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872274 (Notikumi: Darbavieta)"
+      }
+    ],
+    "collector-0045": [
+      {
+        "id": "875046",
+        "name": "Jānis Avotiņš",
+        "url": "https://garamantas.lv/lv/person/875046",
+        "kind": "possible",
+        "birth": "05.10.1911",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Vestiena.",
+          "de": "Gemeinsame Ortsangabe: Vestiena.",
+          "en": "Shared place reference: Vestiena."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/875046 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0062": [
+      {
+        "id": "873280",
+        "name": "Jānis Bankins",
+        "url": "https://garamantas.lv/lv/person/873280",
+        "kind": "match",
+        "birth": "23.07.1831",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Aizkraukle.",
+          "de": "Gemeinsame Ortsangabe: Aizkraukle.",
+          "en": "Shared place reference: Aizkraukle."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/873280 (Notikumi: Darbavieta)"
+      }
+    ],
+    "collector-0064": [
+      {
+        "id": "871639",
+        "name": "Pēteris Bauģis",
+        "url": "https://garamantas.lv/lv/person/871639",
+        "kind": "possible",
+        "birth": "17.10.1914",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Zaubes pagasts.",
+          "de": "Gemeinsame Ortsangabe: Zaubes pagasts.",
+          "en": "Shared place reference: Zaubes pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/871639 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0080": [
+      {
+        "id": "872354",
+        "name": "Ernests Birznieks-Upītis",
+        "url": "https://garamantas.lv/lv/person/872354",
+        "kind": "match",
+        "birth": "06.04.1871",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Dzirciems.",
+          "de": "Gemeinsame Ortsangabe: Dzirciems.",
+          "en": "Shared place reference: Dzirciems."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872354 (Notikumi: Izglītība)"
+      }
+    ],
+    "narrator-0041": [
+      {
+        "id": "1396996",
+        "name": "Anna Bitniece",
+        "url": "https://garamantas.lv/lv/person/1396996",
+        "kind": "match",
+        "birth": "1854",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Palsmane.",
+          "de": "Gemeinsame Ortsangabe: Palsmane.",
+          "en": "Shared place reference: Palsmane."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1396996 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0085": [
+      {
+        "id": "1794519",
+        "name": "Kārlis Blaus",
+        "url": "https://garamantas.lv/lv/person/1794519",
+        "kind": "possible",
+        "birth": "22.10.1904",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Ērgļi.",
+          "de": "Gemeinsame Ortsangabe: Ērgļi.",
+          "en": "Shared place reference: Ērgļi."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1794519 (Notikumi: Izglītība)"
+      },
+      {
+        "id": "872363",
+        "name": "Kārlis Blaus",
+        "url": "https://garamantas.lv/lv/person/872363",
+        "kind": "possible",
+        "birth": "16.08.1853",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Ērgļi.",
+          "de": "Gemeinsame Ortsangabe: Ērgļi.",
+          "en": "Shared place reference: Ērgļi."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872363 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0093": [
+      {
+        "id": "867067",
+        "name": "Ģertrūde Elksne",
+        "url": "https://garamantas.lv/lv/person/867067",
+        "kind": "possible",
+        "birth": "30.11.1900",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Barkava.",
+          "de": "Gemeinsame Ortsangabe: Barkava.",
+          "en": "Shared place reference: Barkava."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/867067 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0101": [
+      {
+        "id": "885100",
+        "name": "Augusts Briedis",
+        "url": "https://garamantas.lv/lv/person/885100",
+        "kind": "match",
+        "birth": "08.05.1877",
+        "evidence": {
+          "lv": "Kopīgais pseidonīms: Piperu Augusts.",
+          "de": "Gemeinsames Pseudonym: Piperu Augusts.",
+          "en": "Shared pseudonym: Piperu Augusts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/885100 (Pseidonīms)"
+      }
+    ],
+    "collector-0108": [
+      {
+        "id": "872389",
+        "name": "Fricis Brīvzemnieks",
+        "url": "https://garamantas.lv/lv/person/872389",
+        "kind": "match",
+        "birth": "01.11.1846",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Aizpute.",
+          "de": "Gemeinsame Ortsangabe: Aizpute.",
+          "en": "Shared place reference: Aizpute."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872389 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0125": [
+      {
+        "id": "864029",
+        "name": "Jānis Bērziņš",
+        "url": "https://garamantas.lv/lv/person/864029",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Aloja.",
+          "de": "Gemeinsame Ortsangabe: Aloja.",
+          "en": "Shared place reference: Aloja."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/864029 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0126": [
+      {
+        "id": "872339",
+        "name": "Ludis Bērziņš",
+        "url": "https://garamantas.lv/lv/person/872339",
+        "kind": "match",
+        "birth": "14.09.1870",
+        "evidence": {
+          "lv": "Kopīgais pseidonīms: Pabērzis.",
+          "de": "Gemeinsames Pseudonym: Pabērzis.",
+          "en": "Shared pseudonym: Pabērzis."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872339 (Pseidonīms)"
+      }
+    ],
+    "collector-0127": [
+      {
+        "id": "1411865",
+        "name": "Mārtiņš Bērziņš",
+        "url": "https://garamantas.lv/lv/person/1411865",
+        "kind": "possible",
+        "birth": "11.10.1837",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Umurgas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Umurgas pagasts.",
+          "en": "Shared place reference: Umurgas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1411865 (Notikumi: Dzīvesvieta)"
+      },
+      {
+        "id": "868721",
+        "name": "Mārtiņš Bērziņš",
+        "url": "https://garamantas.lv/lv/person/868721",
+        "kind": "possible",
+        "birth": "01.05.1874",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Umurga.",
+          "de": "Gemeinsame Ortsangabe: Umurga.",
+          "en": "Shared place reference: Umurga."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/868721 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0128": [
+      {
+        "id": "872341",
+        "name": "Roberts Bērziņš",
+        "url": "https://garamantas.lv/lv/person/872341",
+        "kind": "match",
+        "birth": "12.03.1868",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Iecava.",
+          "de": "Gemeinsame Ortsangabe: Iecava.",
+          "en": "Shared place reference: Iecava."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872341 (Notikumi: Darbavieta)"
+      }
+    ],
+    "collector-0132": [
+      {
+        "id": "872347",
+        "name": "Augusts Bīlenšteins",
+        "url": "https://garamantas.lv/lv/person/872347",
+        "kind": "match",
+        "birth": "04.03.1826",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Dobele.",
+          "de": "Gemeinsame Ortsangabe: Dobele.",
+          "en": "Shared place reference: Dobele."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872347 (Notikumi: Apglabāts)"
+      }
+    ],
+    "collector-0159": [
+      {
+        "id": "872773",
+        "name": "Ernests Dinsbergs",
+        "url": "https://garamantas.lv/lv/person/872773",
+        "kind": "possible",
+        "birth": "24.01.1816",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Dundaga.",
+          "de": "Gemeinsame Ortsangabe: Dundaga.",
+          "en": "Shared place reference: Dundaga."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872773 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0253": [
+      {
+        "id": "872966",
+        "name": "Jānis Ilsters",
+        "url": "https://garamantas.lv/lv/person/872966",
+        "kind": "match",
+        "birth": "14.05.1851",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Vestiena.",
+          "de": "Gemeinsame Ortsangabe: Vestiena.",
+          "en": "Shared place reference: Vestiena."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872966 (Notikumi: Izglītība)"
+      }
+    ],
+    "narrator-0150": [
+      {
+        "id": "880610",
+        "name": "Kārlis Jakovičs",
+        "url": "https://garamantas.lv/lv/person/880610",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Liepnas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Liepnas pagasts.",
+          "en": "Shared place reference: Liepnas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/880610 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0264": [
+      {
+        "id": "961996",
+        "name": "Kārlis Jansons",
+        "url": "https://garamantas.lv/lv/person/961996",
+        "kind": "match",
+        "birth": "06.12.1895",
+        "evidence": {
+          "lv": "Plāņu pagasts / Veckanaži; Kārļa Jansona vēstule Šmitam.",
+          "de": "Plāņu pagasts / Veckanaži; Brief von Kārlis Jansons an Šmits.",
+          "en": "Plāņu pagasts / Veckanaži; a letter from Kārlis Jansons to Šmits."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/961996; https://garamantas.lv/lv/file/view/961501"
+      }
+    ],
+    "collector-0267": [
+      {
+        "id": "872982",
+        "name": "Jēkabs Janševskis",
+        "url": "https://garamantas.lv/lv/person/872982",
+        "kind": "match",
+        "birth": "16.02.1865",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Nīgrande.",
+          "de": "Gemeinsame Ortsangabe: Nīgrande.",
+          "en": "Shared place reference: Nīgrande."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872982 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0332": [
+      {
+        "id": "866086",
+        "name": "Aleksis Korsaks",
+        "url": "https://garamantas.lv/lv/person/866086",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Ezeres pagasts.",
+          "de": "Gemeinsame Ortsangabe: Ezeres pagasts.",
+          "en": "Shared place reference: Ezeres pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/866086 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0334": [
+      {
+        "id": "1559020",
+        "name": "Vilma Krasovska",
+        "url": "https://garamantas.lv/lv/person/1559020",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Jēkabpils.",
+          "de": "Gemeinsame Ortsangabe: Jēkabpils.",
+          "en": "Shared place reference: Jēkabpils."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1559020 (Notikumi: Izglītība)"
+      }
+    ],
+    "narrator-0208": [
+      {
+        "id": "1396644",
+        "name": "Marta Kuplā",
+        "url": "https://garamantas.lv/lv/person/1396644",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Plāņu pagasts.",
+          "de": "Gemeinsame Ortsangabe: Plāņu pagasts.",
+          "en": "Shared place reference: Plāņu pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1396644 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0387": [
+      {
+        "id": "1602057",
+        "name": "P. Lapsiņš",
+        "url": "https://garamantas.lv/lv/person/1602057",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Rūjiena.",
+          "de": "Gemeinsame Ortsangabe: Rūjiena.",
+          "en": "Shared place reference: Rūjiena."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1602057 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0390": [
+      {
+        "id": "2057322",
+        "name": "L. Launadziņš",
+        "url": "https://garamantas.lv/lv/person/2057322",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Staļģene.",
+          "de": "Gemeinsame Ortsangabe: Staļģene.",
+          "en": "Shared place reference: Staļģene."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/2057322 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0405": [
+      {
+        "id": "869094",
+        "name": "Ansis Lerhis-Puškaitis",
+        "url": "https://garamantas.lv/lv/person/869094",
+        "kind": "possible",
+        "birth": "02.09.1859",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Džūkste.",
+          "de": "Gemeinsame Ortsangabe: Džūkste.",
+          "en": "Shared place reference: Džūkste."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/869094 (Notikumi: Dalība organizācijās)"
+      }
+    ],
+    "collector-0446": [
+      {
+        "id": "1882754",
+        "name": "Kārlis Mazulis",
+        "url": "https://garamantas.lv/lv/person/1882754",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Lugaži.",
+          "de": "Gemeinsame Ortsangabe: Lugaži.",
+          "en": "Shared place reference: Lugaži."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1882754 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0465": [
+      {
+        "id": "872735",
+        "name": "Fricis Mierkalns",
+        "url": "https://garamantas.lv/lv/person/872735",
+        "kind": "match",
+        "birth": "14.04.1873",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Talsi.",
+          "de": "Gemeinsame Ortsangabe: Talsi.",
+          "en": "Shared place reference: Talsi."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872735 (Notikumi: Izglītība)"
+      }
+    ],
+    "narrator-0254": [
+      {
+        "id": "864226",
+        "name": "Ilze Miezone",
+        "url": "https://garamantas.lv/lv/person/864226",
+        "kind": "match",
+        "birth": "26.01.1866",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Sarkaņu pagasts.",
+          "de": "Gemeinsame Ortsangabe: Sarkaņu pagasts.",
+          "en": "Shared place reference: Sarkaņu pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/864226 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0469": [
+      {
+        "id": "864227",
+        "name": "Marija Miezone",
+        "url": "https://garamantas.lv/lv/person/864227",
+        "kind": "match",
+        "birth": "1903",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Sarkaņu pagasts.",
+          "de": "Gemeinsame Ortsangabe: Sarkaņu pagasts.",
+          "en": "Shared place reference: Sarkaņu pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/864227 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "narrator-0272": [
+      {
+        "id": "865990",
+        "name": "Kristīna Ozoliņa",
+        "url": "https://garamantas.lv/lv/person/865990",
+        "kind": "match",
+        "birth": "1896",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Raunas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Raunas pagasts.",
+          "en": "Shared place reference: Raunas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/865990 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0545": [
+      {
+        "id": "1408862",
+        "name": "Jānis Plaudis",
+        "url": "https://garamantas.lv/lv/person/1408862",
+        "kind": "match",
+        "birth": "1911",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Dzērbenes pagasts.",
+          "de": "Gemeinsame Ortsangabe: Dzērbenes pagasts.",
+          "en": "Shared place reference: Dzērbenes pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1408862 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0553": [
+      {
+        "id": "1792500",
+        "name": "Emma Poriete",
+        "url": "https://garamantas.lv/lv/person/1792500",
+        "kind": "possible",
+        "birth": "1884",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Lubāna.",
+          "de": "Gemeinsame Ortsangabe: Lubāna.",
+          "en": "Shared place reference: Lubāna."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1792500 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0568": [
+      {
+        "id": "868948",
+        "name": "Jānis Punka",
+        "url": "https://garamantas.lv/lv/person/868948",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgais pseidonīms: Raudaviete.",
+          "de": "Gemeinsames Pseudonym: Raudaviete.",
+          "en": "Shared pseudonym: Raudaviete."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/868948 (Pseidonīms)"
+      }
+    ],
+    "collector-0579": [
+      {
+        "id": "872651",
+        "name": "Kārlis Pētersons",
+        "url": "https://garamantas.lv/lv/person/872651",
+        "kind": "match",
+        "birth": "30.01.1855",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Līvbērze.",
+          "de": "Gemeinsame Ortsangabe: Līvbērze.",
+          "en": "Shared place reference: Līvbērze."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872651 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0591": [
+      {
+        "id": "872600",
+        "name": "Nikodems Rancāns",
+        "url": "https://garamantas.lv/lv/person/872600",
+        "kind": "match",
+        "birth": "13.09.1870",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Aglona.",
+          "de": "Gemeinsame Ortsangabe: Aglona.",
+          "en": "Shared place reference: Aglona."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872600 (Notikumi: Darbavieta)"
+      }
+    ],
+    "narrator-0317": [
+      {
+        "id": "2060933",
+        "name": "Ede Raudupe",
+        "url": "https://garamantas.lv/lv/person/2060933",
+        "kind": "match",
+        "birth": "1858",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Sarkaņu pagasts.",
+          "de": "Gemeinsame Ortsangabe: Sarkaņu pagasts.",
+          "en": "Shared place reference: Sarkaņu pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/2060933 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "narrator-0349": [
+      {
+        "id": "870751",
+        "name": "Broņislava Rumaka",
+        "url": "https://garamantas.lv/lv/person/870751",
+        "kind": "match",
+        "birth": "1913",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Mērdzenes pagasts.",
+          "de": "Gemeinsame Ortsangabe: Mērdzenes pagasts.",
+          "en": "Shared place reference: Mērdzenes pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/870751 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0650": [
+      {
+        "id": "868698",
+        "name": "Hugo Skujiņš",
+        "url": "https://garamantas.lv/lv/person/868698",
+        "kind": "match",
+        "birth": "29.08.1894",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Bilskas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Bilskas pagasts.",
+          "en": "Shared place reference: Bilskas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/868698 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0651": [
+      {
+        "id": "1367917",
+        "name": "Kārlis Skujiņš",
+        "url": "https://garamantas.lv/lv/person/1367917",
+        "kind": "match",
+        "birth": "03.10.1903",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Bilskas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Bilskas pagasts.",
+          "en": "Shared place reference: Bilskas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1367917 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "narrator-0368": [
+      {
+        "id": "957210",
+        "name": "Pēteris Sprancis",
+        "url": "https://garamantas.lv/lv/person/957210",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Skujene.",
+          "de": "Gemeinsame Ortsangabe: Skujene.",
+          "en": "Shared place reference: Skujene."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/957210 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0660": [
+      {
+        "id": "872495",
+        "name": "Jānis Sproģis",
+        "url": "https://garamantas.lv/lv/person/872495",
+        "kind": "possible",
+        "birth": "09.12.1833",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Koknese.",
+          "de": "Gemeinsame Ortsangabe: Koknese.",
+          "en": "Shared place reference: Koknese."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872495 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0662": [
+      {
+        "id": "1421536",
+        "name": "Artūrs Spuriņš",
+        "url": "https://garamantas.lv/lv/person/1421536",
+        "kind": "match",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Vijciema pagasts.",
+          "de": "Gemeinsame Ortsangabe: Vijciema pagasts.",
+          "en": "Shared place reference: Vijciema pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1421536 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "narrator-0397": [
+      {
+        "id": "1396654",
+        "name": "Pēteris Turķis",
+        "url": "https://garamantas.lv/lv/person/1396654",
+        "kind": "match",
+        "birth": "1867",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Smiltene.",
+          "de": "Gemeinsame Ortsangabe: Smiltene.",
+          "en": "Shared place reference: Smiltene."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1396654 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "narrator-0428": [
+      {
+        "id": "1468440",
+        "name": "Katrīna Vāczeme",
+        "url": "https://garamantas.lv/lv/person/1468440",
+        "kind": "match",
+        "birth": "1830",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Rūjienas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Rūjienas pagasts.",
+          "en": "Shared place reference: Rūjienas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1468440 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0748": [
+      {
+        "id": "864248",
+        "name": "Kārlis Vītols",
+        "url": "https://garamantas.lv/lv/person/864248",
+        "kind": "match",
+        "birth": "1905",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Burtnieku pagasts.",
+          "de": "Gemeinsame Ortsangabe: Burtnieku pagasts.",
+          "en": "Shared place reference: Burtnieku pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/864248 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0775": [
+      {
+        "id": "1409164",
+        "name": "L. Zvirbulis",
+        "url": "https://garamantas.lv/lv/person/1409164",
+        "kind": "possible",
+        "birth": "1916",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Valmiera.",
+          "de": "Gemeinsame Ortsangabe: Valmiera.",
+          "en": "Shared place reference: Valmiera."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1409164 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "narrator-0457": [
+      {
+        "id": "1397094",
+        "name": "Kārlis Ādernieks",
+        "url": "https://garamantas.lv/lv/person/1397094",
+        "kind": "possible",
+        "birth": "1883",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Aumeisteri.",
+          "de": "Gemeinsame Ortsangabe: Aumeisteri.",
+          "en": "Shared place reference: Aumeisteri."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/1397094 (Notikumi: Dzīvesvieta)"
+      }
+    ],
+    "collector-0789": [
+      {
+        "id": "868910",
+        "name": "Matīss Ārons",
+        "url": "https://garamantas.lv/lv/person/868910",
+        "kind": "match",
+        "birth": "12.03.1858",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Bērzaune.",
+          "de": "Gemeinsame Ortsangabe: Bērzaune.",
+          "en": "Shared place reference: Bērzaune."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/868910 (Notikumi: Izglītība)"
+      }
+    ],
+    "collector-0804": [
+      {
+        "id": "872456",
+        "name": "Jānis Širmanis",
+        "url": "https://garamantas.lv/lv/person/872456",
+        "kind": "possible",
+        "birth": "04.04.1904",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Vilzēnu pagasts.",
+          "de": "Gemeinsame Ortsangabe: Vilzēnu pagasts.",
+          "en": "Shared place reference: Vilzēnu pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872456 (Notikumi: Dzimšanas laiks/vieta)"
+      }
+    ],
+    "collector-0806": [
+      {
+        "id": "872449",
+        "name": "Pēteris Šmits",
+        "url": "https://garamantas.lv/lv/person/872449",
+        "kind": "match",
+        "birth": "25.12.1869",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Rauna.",
+          "de": "Gemeinsame Ortsangabe: Rauna.",
+          "en": "Shared place reference: Rauna."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/872449 (Notikumi: Izglītība)"
+      }
+    ],
+    "narrator-0480": [
+      {
+        "id": "957230",
+        "name": "B. Zdanovska",
+        "url": "https://garamantas.lv/lv/person/957230",
+        "kind": "possible",
+        "birth": "",
+        "evidence": {
+          "lv": "Kopīgā vietas norāde: Ozolmuižas pagasts.",
+          "de": "Gemeinsame Ortsangabe: Ozolmuižas pagasts.",
+          "en": "Shared place reference: Ozolmuižas pagasts."
+        },
+        "evidenceSource": "https://humma.lv/lv/person/957230 (Notikumi: Dzīvesvieta)"
+      }
+    ]
+  },
+  "manuscripts": {
+    "130121001": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056718",
+        "fileId": "1056718",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0010.jpg",
+        "reference": "LPT 13, I-21-01",
+        "role": "start"
+      }
+    ],
+    "130121004": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056722",
+        "fileId": "1056722",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0014.jpg",
+        "reference": "LPT 13, I-21-04",
+        "role": "start"
+      }
+    ],
+    "130121009": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056727",
+        "fileId": "1056727",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0019.jpg",
+        "reference": "LPT 13, I-21-09",
+        "role": "start"
+      }
+    ],
+    "130122006": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056738",
+        "fileId": "1056738",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0030.jpg",
+        "reference": "LPT 13, I-22-06",
+        "role": "start"
+      }
+    ],
+    "130122031": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056756",
+        "fileId": "1056756",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0048.jpg",
+        "reference": "LPT 13, I-22-31",
+        "role": "start"
+      }
+    ],
+    "130122032": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056756",
+        "fileId": "1056756",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0048.jpg",
+        "reference": "LPT 13, I-22-32",
+        "role": "start"
+      }
+    ],
+    "130202002": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056773",
+        "fileId": "1056773",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0065.jpg",
+        "reference": "LPT 13, II-02-02",
+        "role": "start"
+      }
+    ],
+    "130204004": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056783",
+        "fileId": "1056783",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-092-0075.jpg",
+        "reference": "LPT 13, II-04-04",
+        "role": "start"
+      }
+    ],
+    "130204005": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056784",
+        "fileId": "1056784",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-093-0001.jpg",
+        "reference": "LPT 13, II-04-05",
+        "role": "start"
+      }
+    ],
+    "130210001": [
+      {
+        "url": "https://garamantas.lv/lv/file/1056831",
+        "fileId": "1056831",
+        "imageUrl": "https://media.garamantas.lv/images/2017/11/0527-Peteris-Smits-093-0048.jpg",
+        "reference": "LPT 13, II-10-01",
+        "role": "start"
+      }
+    ],
+    "130215009": [
+      {
+        "url": "https://garamantas.lv/lv/file/1045970",
+        "fileId": "1045970",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-094-0005.jpg",
+        "reference": "LPT 13, II-15-09",
+        "role": "start"
+      }
+    ],
+    "130801001": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046061",
+        "fileId": "1046061",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0034.jpg",
+        "reference": "LPT 13, VIII-01-01",
+        "role": "start"
+      }
+    ],
+    "130801002": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046063",
+        "fileId": "1046063",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0036.jpg",
+        "reference": "LPT 13, VIII-01-02",
+        "role": "start"
+      }
+    ],
+    "130801003": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046064",
+        "fileId": "1046064",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0037.jpg",
+        "reference": "LPT 13, VIII-01-03",
+        "role": "start"
+      }
+    ],
+    "130901004": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046073",
+        "fileId": "1046073",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0046.jpg",
+        "reference": "LPT 13, IX-01-04",
+        "role": "start"
+      }
+    ],
+    "131001010": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046083",
+        "fileId": "1046083",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0056.jpg",
+        "reference": "LPT 13, X-01-10",
+        "role": "start"
+      }
+    ],
+    "131001011": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046084",
+        "fileId": "1046084",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0057.jpg",
+        "reference": "LPT 13, X-01-11",
+        "role": "start"
+      }
+    ],
+    "131001012": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046085",
+        "fileId": "1046085",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0058.jpg",
+        "reference": "LPT 13, X-01-12",
+        "role": "start"
+      }
+    ],
+    "131001014": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046087",
+        "fileId": "1046087",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0060.jpg",
+        "reference": "LPT 13, X-01-14",
+        "role": "start"
+      }
+    ],
+    "131001022": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046091",
+        "fileId": "1046091",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0064.jpg",
+        "reference": "LPT 13, X-01-22",
+        "role": "start"
+      }
+    ],
+    "131001024": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046093",
+        "fileId": "1046093",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0066.jpg",
+        "reference": "LPT 13, X-01-24",
+        "role": "start"
+      }
+    ],
+    "131001025": [
+      {
+        "url": "https://garamantas.lv/lv/file/1046094",
+        "fileId": "1046094",
+        "imageUrl": "https://media.garamantas.lv/images/2017/10/0527-Peteris-Smits-095-0067.jpg",
+        "reference": "LPT 13, X-01-25",
+        "role": "start"
+      }
+    ],
+    "131001110": [
+      {
+        "url": "https://garamantas.lv/lv/file/961611",
+        "fileId": "961611",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-005-0246.jpg",
+        "reference": "LFK 527,6114",
+        "role": "start"
+      }
+    ],
+    "131101026": [
+      {
+        "url": "https://garamantas.lv/lv/file/961610",
+        "fileId": "961610",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-005-0245.jpg",
+        "reference": "LFK 527,6112",
+        "role": "start"
+      }
+    ],
+    "140102010": [
+      {
+        "url": "https://garamantas.lv/lv/file/904936",
+        "fileId": "904936",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-12-0240.jpg",
+        "reference": "LFK 145,4201",
+        "role": "start"
+      }
+    ],
+    "140206008": [
+      {
+        "url": "https://garamantas.lv/lv/file/904998",
+        "fileId": "904998",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0060.jpg",
+        "reference": "LFK 145,4247",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904999",
+        "fileId": "904999",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0061.jpg",
+        "reference": "LFK 145,4247",
+        "role": "continuation"
+      }
+    ],
+    "140208022": [
+      {
+        "url": "https://garamantas.lv/lv/file/904994",
+        "fileId": "904994",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0056.jpg",
+        "reference": "LFK 145,4245",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904995",
+        "fileId": "904995",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0057.jpg",
+        "reference": "LFK 145,4245",
+        "role": "continuation"
+      }
+    ],
+    "140208036": [
+      {
+        "url": "https://garamantas.lv/lv/file/904996",
+        "fileId": "904996",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0058.jpg",
+        "reference": "LFK 145,4246",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904997",
+        "fileId": "904997",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0059.jpg",
+        "reference": "LFK 145,4246",
+        "role": "continuation"
+      }
+    ],
+    "140208069": [
+      {
+        "url": "https://garamantas.lv/lv/file/904986",
+        "fileId": "904986",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0048.jpg",
+        "reference": "LFK 145,4240",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904987",
+        "fileId": "904987",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0049.jpg",
+        "reference": "LFK 145,4240",
+        "role": "continuation"
+      }
+    ],
+    "140209024": [
+      {
+        "url": "https://garamantas.lv/lv/file/904992",
+        "fileId": "904992",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0054.jpg",
+        "reference": "LFK 145,4244",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904993",
+        "fileId": "904993",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0055.jpg",
+        "reference": "LFK 145,4244",
+        "role": "continuation"
+      }
+    ],
+    "140212002": [
+      {
+        "url": "https://garamantas.lv/lv/file/904990",
+        "fileId": "904990",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0052.jpg",
+        "reference": "LFK 145,4243",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904991",
+        "fileId": "904991",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0053.jpg",
+        "reference": "LFK 145,4243",
+        "role": "continuation"
+      }
+    ],
+    "140301071": [
+      {
+        "url": "https://garamantas.lv/lv/file/904935",
+        "fileId": "904935",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-12-0239.jpg",
+        "reference": "LFK 145,4200",
+        "role": "start"
+      }
+    ],
+    "140501009": [
+      {
+        "url": "https://garamantas.lv/lv/file/904978",
+        "fileId": "904978",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0040.jpg",
+        "reference": "LFK 145,4235",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904979",
+        "fileId": "904979",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0041.jpg",
+        "reference": "LFK 145,4235",
+        "role": "continuation"
+      }
+    ],
+    "140501014": [
+      {
+        "url": "https://garamantas.lv/lv/file/904981",
+        "fileId": "904981",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0043.jpg",
+        "reference": "LFK 145,4237",
+        "role": "start"
+      }
+    ],
+    "140503004": [
+      {
+        "url": "https://garamantas.lv/lv/file/904980",
+        "fileId": "904980",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0042.jpg",
+        "reference": "LFK 145,4236",
+        "role": "start"
+      }
+    ],
+    "140601006": [
+      {
+        "url": "https://garamantas.lv/lv/file/904982",
+        "fileId": "904982",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0044.jpg",
+        "reference": "LFK 145,4238",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904983",
+        "fileId": "904983",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0045.jpg",
+        "reference": "LFK 145,4238",
+        "role": "continuation"
+      }
+    ],
+    "140606004": [
+      {
+        "url": "https://garamantas.lv/lv/file/904934",
+        "fileId": "904934",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-12-0238.jpg",
+        "reference": "LFK 145,4199",
+        "role": "start"
+      }
+    ],
+    "150110012": [
+      {
+        "url": "https://garamantas.lv/lv/file/904984",
+        "fileId": "904984",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0046.jpg",
+        "reference": "LFK 145,4239",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904985",
+        "fileId": "904985",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0047.jpg",
+        "reference": "LFK 145,4239",
+        "role": "continuation"
+      }
+    ],
+    "150111025": [
+      {
+        "url": "https://garamantas.lv/lv/file/904946",
+        "fileId": "904946",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0008.jpg",
+        "reference": "LFK 145,4209",
+        "role": "start"
+      }
+    ],
+    "150111032": [
+      {
+        "url": "https://garamantas.lv/lv/file/904955",
+        "fileId": "904955",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0017.jpg",
+        "reference": "LFK 145,4215",
+        "role": "start"
+      }
+    ],
+    "150111039": [
+      {
+        "url": "https://garamantas.lv/lv/file/904988",
+        "fileId": "904988",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0050.jpg",
+        "reference": "LFK 145,4242",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904989",
+        "fileId": "904989",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0051.jpg",
+        "reference": "LFK 145,4242",
+        "role": "continuation"
+      }
+    ],
+    "150111041": [
+      {
+        "url": "https://garamantas.lv/lv/file/904973",
+        "fileId": "904973",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0035.jpg",
+        "reference": "LFK 145,4233",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904974",
+        "fileId": "904974",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0036.jpg",
+        "reference": "LFK 145,4233",
+        "role": "continuation"
+      }
+    ],
+    "150203015": [
+      {
+        "url": "https://garamantas.lv/lv/file/904953",
+        "fileId": "904953",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0015.jpg",
+        "reference": "LFK 145,4214",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904954",
+        "fileId": "904954",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0016.jpg",
+        "reference": "LFK 145,4214",
+        "role": "continuation"
+      }
+    ],
+    "150204016": [
+      {
+        "url": "https://garamantas.lv/lv/file/904947",
+        "fileId": "904947",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0009.jpg",
+        "reference": "LFK 145,4210",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/904948",
+        "fileId": "904948",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-13-0010.jpg",
+        "reference": "LFK 145,4210",
+        "role": "continuation"
+      }
+    ],
+    "150303026": [
+      {
+        "url": "https://garamantas.lv/lv/file/961519",
+        "fileId": "961519",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-005-0158.jpg",
+        "reference": "LFK 527,5235",
+        "role": "start"
+      }
+    ],
+    "150307003": [
+      {
+        "url": "https://garamantas.lv/lv/file/961610",
+        "fileId": "961610",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-005-0245.jpg",
+        "reference": "LFK 527,6113",
+        "role": "start"
+      },
+      {
+        "url": "https://garamantas.lv/lv/file/961611",
+        "fileId": "961611",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-005-0246.jpg",
+        "reference": "LFK 527,6113",
+        "role": "continuation"
+      }
+    ],
+    "150409008": [
+      {
+        "url": "https://garamantas.lv/lv/file/903469",
+        "fileId": "903469",
+        "imageUrl": "https://media.garamantas.lv/images/2016/11/0145-Hugo-Skujina-vakums-08-0026.jpg",
+        "reference": "LFK 145,2189",
+        "role": "start"
+      }
+    ],
+    "150701009": [
+      {
+        "url": "https://garamantas.lv/lv/file/961173",
+        "fileId": "961173",
+        "imageUrl": "https://media.garamantas.lv/images/2017/02/0527-Peteris-Smits-004-0025.jpg",
+        "reference": "LFK 527,2271",
+        "role": "start"
+      }
+    ]
+  }
+}

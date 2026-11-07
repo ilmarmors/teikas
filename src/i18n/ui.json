@@ -3443,5 +3443,30 @@
     "lv": "Teiku vietas",
     "de": "Orte der Sagenaufzeichnungen",
     "en": "Legend locations"
+  },
+  "authority.match": {
+    "lv": "Personas profils garamantas.lv",
+    "de": "Personenprofil auf garamantas.lv",
+    "en": "Person profile on garamantas.lv"
+  },
+  "authority.possible": {
+    "lv": "Iespējamais personas profils garamantas.lv",
+    "de": "Mögliches Personenprofil auf garamantas.lv",
+    "en": "Possible person profile on garamantas.lv"
+  },
+  "authority.manuscript": {
+    "lv": "Manuskripts",
+    "de": "Handschrift",
+    "en": "Manuscript"
+  },
+  "authority.manuscriptLink": {
+    "lv": "Manuskripts garamantas.lv",
+    "de": "Handschrift auf garamantas.lv",
+    "en": "Manuscript on garamantas.lv"
+  },
+  "authority.manuscriptContinuation": {
+    "lv": "Turpinājums garamantas.lv",
+    "de": "Fortsetzung auf garamantas.lv",
+    "en": "Continuation on garamantas.lv"
   }
 }

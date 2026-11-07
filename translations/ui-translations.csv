@@ -635,3 +635,8 @@ themes.searchInTexts,Meklēt arī teiku tekstos un metadatos,Auch Sagentexte und
 "persons.searchPersonOrPlace","Meklēt personu vai vietu","Person oder Ort suchen","Search for a person or place"
 "persons.legendPlace","Teiku vieta","Ort der Sagenaufzeichnungen","Legend location"
 "persons.legendPlaces","Teiku vietas","Orte der Sagenaufzeichnungen","Legend locations"
+"authority.match","Personas profils garamantas.lv","Personenprofil auf garamantas.lv","Person profile on garamantas.lv"
+"authority.possible","Iespējamais personas profils garamantas.lv","Mögliches Personenprofil auf garamantas.lv","Possible person profile on garamantas.lv"
+"authority.manuscript","Manuskripts","Handschrift","Manuscript"
+"authority.manuscriptLink","Manuskripts garamantas.lv","Handschrift auf garamantas.lv","Manuscript on garamantas.lv"
+"authority.manuscriptContinuation","Turpinājums garamantas.lv","Fortsetzung auf garamantas.lv","Continuation on garamantas.lv"
