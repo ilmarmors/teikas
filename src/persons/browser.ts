@@ -91,7 +91,8 @@ function detailsBody(p:Profile){
 
  ${p.notes?`<div class="result-metadata person-source"><p>${t().notes}: ${esc(p.notes)}</p></div>`:''}</div>`;
 }
-function authorityActions(p:Profile){return (p.authorityLinks||[]).map(link=>{const lang=language(),evidence=link.evidence[lang]||link.evidence.lv,key=link.kind==='match'?'authority.match':'authority.possible',label=ui[key][lang],description=`${label} — ${link.name}${link.birth?` (${link.birth})`:''}. ${evidence}`;return `<a class="person-authority-action" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(description)}" data-tooltip="${esc(description)}"><i data-lucide="contact-round" aria-hidden="true"></i></a>`}).join('')}
+function authorityActions(p:Profile){return (p.authorityLinks||[]).map(link=>{const description=ui['authority.openProfile'][language()];return `<a class="person-authority-action" href="${esc(link.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(description)}" data-tooltip="${esc(description)}"><i data-lucide="contact-round" aria-hidden="true"></i></a>`}).join('')}
+
 function explorationActions(p:Profile){
  const hrefs=explorationHrefs(base,p);
  const actions=[{href:hrefs.map,icon:'map-pin',label:t().map},{href:hrefs.network,icon:'network',label:t().network},{href:hrefs.overview,icon:'chart-no-axes-column',label:t().overview}];

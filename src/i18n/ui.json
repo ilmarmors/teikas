@@ -3468,5 +3468,10 @@
     "lv": "Turpinājums garamantas.lv",
     "de": "Fortsetzung auf garamantas.lv",
     "en": "Continuation on garamantas.lv"
+  },
+  "authority.openProfile": {
+    "lv": "Atvērt personas profilu garamantas.lv",
+    "de": "Personenprofil auf garamantas.lv öffnen",
+    "en": "Open person profile on garamantas.lv"
   }
 }
