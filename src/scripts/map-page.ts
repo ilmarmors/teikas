@@ -942,7 +942,7 @@ const renderNetworkEdgePanel = (id: string) => {
 const renderComparison = (firstId = activeNetworkNode || "", secondId = "") => {
   const options = similarityNodes.slice().sort((a, b) => a.name.localeCompare(b.name, "lv")).map((node) => `<option value="${node.id}">${node.name}</option>`).join("");
   panel.hidden = false;
-  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${tr("map.networkComparison")}</p><h2>${tr("map.comparePlaces")}</h2><label class="compare-select"><span>${tr("map.firstPlace")}</span><select data-compare-first>${options}</select></label><label class="compare-select"><span>${tr("map.secondPlace")}</span><select data-compare-second><option value="">—</option>${options}</select></label><div data-comparison-results></div>`;
+  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${tr("map.networkComparison")}</p><h2>${tr("map.comparePlaces")}</h2><label class="compare-select"><span>${tr("map.firstPlace")}</span><select data-compare-first>${options}</select></label><label class="compare-select"><span>${tr("map.secondPlace")}</span><select data-compare-second><option value="">–</option>${options}</select></label><div data-comparison-results></div>`;
   const first = panel.querySelector<HTMLSelectElement>("[data-compare-first]")!, second = panel.querySelector<HTMLSelectElement>("[data-compare-second]")!, results = panel.querySelector<HTMLElement>("[data-comparison-results]")!;
   first.value = firstId || similarityNodes[0]?.id || "";
   second.value = secondId;

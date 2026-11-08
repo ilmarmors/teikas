@@ -88,3 +88,15 @@ test('breakdowns fail closed when the service ignores path filters',()=>{
  assert.deepEqual(Array.from(c.statsDimension('sizes',[],'','')),[]);assert.equal(calls,1);
  assert.throws(()=>c.statsDimension('sizes',Array.from({length:1000},(_,i)=>i),'2026-01-01','2026-11-06'),/unavailable/);assert.equal(calls,1);
 });
+
+test('path pagination sends lowercase limit and after parameters expected by GoatCounter',()=>{
+ const {context:c}=gateway(),params=[];
+ c.statsApi=(_,query)=>{params.push({...query});return query.after===0?{more:true,paths:[{id:2,path:'/teikas/'}]}:{more:false,paths:[{id:5,path:'/teikas/personas/'}]};};
+ assert.deepEqual(Array.from(c.statsPathIds()),[2,5]);assert.deepEqual(params,[{limit:200,after:0},{limit:200,after:2}]);
+});
+test('temporary rate limits and server errors are retried without returning false zeroes',()=>{
+ const {context:c}=gateway(),delays=[];let calls=0;
+ c.Utilities.sleep=delay=>delays.push(delay);
+ c.UrlFetchApp.fetch=()=>{const status=[429,503,200][calls++];return{getResponseCode:()=>status,getContentText:()=>JSON.stringify(status===200?{paths:[{id:1}]}:{error:'Temporary failure'})};};
+ assert.equal(c.statsApi('paths',{limit:1}).paths[0].id,1);assert.equal(calls,3);assert.deepEqual(delays,[1000,2000]);
+});

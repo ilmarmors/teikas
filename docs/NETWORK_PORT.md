@@ -4,7 +4,7 @@
 
 `/Users/sanitareinsone/Documents/ChatGPT/norwegian legends/src/ml-index/`, pašreizējais **Data → Network** modulis. Pirmais pārnesums kļūdaini izmantoja novecojušo `legend journey/norwegian-folk-legends/js/network.js`; tas ir aizstāts.
 
-Jaunais pārnesums atrodas `src/network/`, lapa — `src/pages/dati/tikls.astro`, izvēlnē **Dati → Tīkls**. Dati netiek kopēti no Norvēģijas projekta. Norvēģu avota projekts netiek mainīts.
+Jaunais pārnesums atrodas `src/network/`, lapa – `src/pages/dati/tikls.astro`, izvēlnē **Dati → Tīkls**. Dati netiek kopēti no Norvēģijas projekta. Norvēģu avota projekts netiek mainīts.
 
 ## Dizains un funkcijas
 
@@ -42,7 +42,7 @@ Saglabātas funkcijas:
 
 ML klasifikācija un Norvēģijas apgabali netiek izdomāti Teiku datos. Nodaļas kods ņemts no teikas ID sējuma un nodaļas daļas. Katra teika tīkla datu rindās parādās vienreiz. Nezināmais ir trūkstošu metadatu kategorija, nevis konkrēta persona vai vēsturiska saistība. Datējums izmanto esošo Teiku `legendYear` funkciju, ne tikai pierakstīšanas gadus.
 
-Saskarnei ir LV/DE/EN tulkojumi; teiku saturam — esošie LV/DE teksti. Teiku JSON netiek modificēti.
+Saskarnei ir LV/DE/EN tulkojumi; teiku saturam – esošie LV/DE teksti. Teiku JSON netiek modificēti.
 
 ## Pārbaude
 
@@ -56,4 +56,4 @@ node --test tests/network-*.test.js
 
 Testi pārbauda visas 3586 teikas, identitāšu un vācu teksta saglabāšanu, saistību un vairāku mezglu precīzu atlasi, ierobežotas atlases pārstāvniecību, hierarhijas/kolonnu koordinātas, divu pirkstu žestu, izkliedēšanu un visus kustību režīmus. Izkārtojuma un kustības testi pārnesti no oriģināla.
 
-Integrēts GitHub versijā, saglabājot esošo Dati pārskatu, kartes labojumus un kopīgos stilus. Dati izvēlnē pieejams Pārskats un Tīkls. Noklusējuma palete — Mežs; pārējās paletes — Purvs, Krustceles un Krēsla. Divdaļu un hierarhiskajā skatā atlasītās līnijas izzīmējas no mezgla 780 ms laikā.
+Integrēts GitHub versijā, saglabājot esošo Dati pārskatu, kartes labojumus un kopīgos stilus. Dati izvēlnē pieejams Pārskats un Tīkls. Noklusējuma palete – Mežs; pārējās paletes – Purvs, Krustceles un Krēsla. Divdaļu un hierarhiskajā skatā atlasītās līnijas izzīmējas no mezgla 780 ms laikā.

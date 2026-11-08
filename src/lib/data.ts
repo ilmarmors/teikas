@@ -1,3 +1,4 @@
+import { normalizeDisplayDashes } from './typography.js';
 import { formatPersonName } from './person-names.js';
 import legendsRaw from '../../teikas_json/legends.json';
 import collectorsRaw from '../../teikas_json/collectors.json';
@@ -32,12 +33,12 @@ function indexById<T extends { id: string }>(records: T[], label: string): Map<s
   return map;
 }
 
-export const legends = legendsRaw as Legend[];
-export const collectors = collectorsRaw as Person[];
-export const narrators = narratorsRaw as Person[];
-export const places = placesRaw as Place[];
-export const sources = sourcesRaw as Source[];
-export const legendSources = linksRaw as LegendSource[];
+export const legends = normalizeDisplayDashes(legendsRaw) as Legend[];
+export const collectors = normalizeDisplayDashes(collectorsRaw) as Person[];
+export const narrators = normalizeDisplayDashes(narratorsRaw) as Person[];
+export const places = normalizeDisplayDashes(placesRaw) as Place[];
+export const sources = normalizeDisplayDashes(sourcesRaw) as Source[];
+export const legendSources = normalizeDisplayDashes(linksRaw) as LegendSource[];
 export const manifest = manifestRaw;
 
 export const legendsById = indexById(legends, 'legend');

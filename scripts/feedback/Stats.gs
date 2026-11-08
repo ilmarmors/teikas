@@ -81,28 +81,31 @@ function statsApi(path,params) {
   const query = Object.keys(params || {}).map(key=>encodeURIComponent(key)+'='+encodeURIComponent(params[key])).join('&');
   const url = 'https://ludhc.goatcounter.com/api/v0/' + path + (query ? '?' + query : '');
   if (url.length > 2000) throw new Error('unavailable');
-  const response = UrlFetchApp.fetch(url,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},muteHttpExceptions:true});
-  if (response.getResponseCode() !== 200) {
+  for (let attempt=0;attempt<3;attempt++) {
+    const response=UrlFetchApp.fetch(url,{headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},muteHttpExceptions:true});
+    const status=response.getResponseCode();
+    if (status===200) return JSON.parse(response.getContentText());
+    if ([429,500,502,503,504].includes(status) && attempt<2) { Utilities.sleep((attempt+1)*1000); continue; }
     // Owner-only diagnostic: never log the token or a successful statistics payload.
     let reason='';
     try { reason=String(JSON.parse(response.getContentText()).error || '').split(token).join('[redacted]').slice(0,240); } catch (_) {}
-    console.warn('GoatCounter HTTP '+response.getResponseCode()+(reason?': '+reason:''));
+    console.warn('GoatCounter HTTP '+status+(reason?': '+reason:''));
     throw new Error('unavailable');
   }
-  return JSON.parse(response.getContentText());
+  throw new Error('unavailable');
 }
 
 function statsPathIds() {
-  const cache = CacheService.getScriptCache(), saved = cache.get('stats-path-ids:v1');
+  const cache = CacheService.getScriptCache(), saved = cache.get('stats-path-ids:v2');
   if (saved) return JSON.parse(saved);
   let after = 0;
   const ids = [];
   for (let page=0;page<200;page++) {
     if (page) Utilities.sleep(300);
-    const data = statsApi('paths',{Limit:200,After:after});
+    const data = statsApi('paths',{limit:200,after});
     const paths = data.paths || [];
     paths.forEach(path=>{if(statsIsTeikas(path.path,path.event))ids.push(path.id);});
-    if (!data.more) { cache.put('stats-path-ids:v1',JSON.stringify(ids),120); return ids; }
+    if (!data.more) { cache.put('stats-path-ids:v2',JSON.stringify(ids),120); return ids; }
     const next = Math.max(...paths.map(path=>Number(path.id)));
     if (!Number.isFinite(next) || next <= after) throw new Error('unavailable');
     after = next;
@@ -138,7 +141,7 @@ function statsDimension(kind,ids,start,end) {
 }
 
 function statsVisits(days) {
-  const cache = CacheService.getScriptCache(), key = 'stats-visits:v4:' + days, saved = cache.get(key);
+  const cache = CacheService.getScriptCache(), key = 'stats-visits:v5:' + days, saved = cache.get(key);
   if (saved) return JSON.parse(saved);
   const today = Utilities.formatDate(new Date(),'Europe/Riga','yyyy-MM-dd');
   const last = new Date(today+'T00:00:00Z'), first = new Date(last);
@@ -189,7 +192,7 @@ function statsVisits(days) {
 
 // Run once as project owner to authorise the GoatCounter connection and check the key.
 function checkTeikasStatsConnection() {
-  statsApi('paths',{Limit:1});
+  statsApi('paths',{limit:1});
   const data=statsVisits(7);
   console.log('GoatCounter connection OK; TEIKAS visits: '+data.total+'; screens available: '+Array.isArray(data.screens)+'; countries available: '+Array.isArray(data.countries));
   return true;

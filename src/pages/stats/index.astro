@@ -24,15 +24,15 @@ const endpoint=import.meta.env.PUBLIC_FEEDBACK_ENDPOINT||'https://script.google.
     </div>
    </div>
    <section class="stats admin-stats-summary">
-    <div class="stat"><i data-lucide="chart-no-axes-column" aria-hidden="true"></i><strong data-stats-total>—</strong><span data-stat-copy="visits">Apmeklējumi</span></div>
-    <div class="stat"><i data-lucide="file-stack" aria-hidden="true"></i><strong data-stats-pages>—</strong><span data-stat-copy="visitedPages">Apmeklētās lapas</span></div>
-    <div class="stat"><i data-lucide="circle-alert" aria-hidden="true"></i><strong data-stats-report-count>—</strong><span data-stat-copy="reports">Kļūdas un ierosinājumi</span></div>
+    <div class="stat"><i data-lucide="chart-no-axes-column" aria-hidden="true"></i><strong data-stats-total>–</strong><span data-stat-copy="visits">Apmeklējumi</span></div>
+    <div class="stat"><i data-lucide="file-stack" aria-hidden="true"></i><strong data-stats-pages>–</strong><span data-stat-copy="visitedPages">Apmeklētās lapas</span></div>
+    <div class="stat"><i data-lucide="circle-alert" aria-hidden="true"></i><strong data-stats-report-count>–</strong><span data-stat-copy="reports">Kļūdas un ierosinājumi</span></div>
    </section>
    <p class="search-help" data-stats-freshness></p>
    <section role="tabpanel" id="visits-panel" aria-labelledby="visits-tab">
     <p class="search-help" data-stat-copy="scope">Tikai TEIKAS lapas zem /teikas/. Avots: GoatCounter.</p>
     <p class="search-help" data-stats-visits-status role="status"></p>
-    <article class="stats-panel"><h2 data-stat-copy="daily">Apmeklējumi pa dienām</h2><div data-stats-chart></div><label class="field"><span class="sr-only" data-stat-copy="day">Diena</span><input type="range" min="0" max="6" value="6" data-stats-day /></label><p data-stats-day-label></p></article>
+    <article class="stats-panel"><h2 data-stat-copy="daily">Apmeklējumi pa dienām</h2><div data-stats-chart></div><div class="stats-chart-dates" data-stats-chart-dates></div><label class="field"><span class="sr-only" data-stat-copy="day">Diena</span><input type="range" min="0" max="6" value="6" data-stats-day /></label><p data-stats-day-label></p></article>
     <article class="stats-panel"><h2 data-stat-copy="sections">Apmeklējumi pa sadaļām</h2><div data-stats-sections></div></article>
     <div class="stats-breakdowns">
      <article class="stats-panel"><h2 data-stat-copy="screens">Ekrāni</h2><div data-stats-screens></div></article>

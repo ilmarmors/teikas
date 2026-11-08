@@ -1,4 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
+import { normalizeDisplayDashes } from '../src/lib/typography.js';
 
 const source = new URL('../translations/ui-translations.csv', import.meta.url);
 const target = new URL('../src/i18n/ui.json', import.meta.url);
@@ -35,5 +36,5 @@ for (const [key, lv, de, en] of records) {
   if (!lv || !de || !en) throw new Error(`Missing translation for ${key}`);
   output[key] = { lv, de, en };
 }
-await writeFile(target, `${JSON.stringify(output, null, 2)}\n`);
+await writeFile(target, `${JSON.stringify(normalizeDisplayDashes(output), null, 2)}\n`);
 console.log(`Generated ${Object.keys(output).length} interface translations.`);

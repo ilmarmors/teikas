@@ -16,13 +16,13 @@ import {canonicalUrl, pageMetadata} from '../lib/seo.js';
 const defaults = pageMetadata(Astro.url.pathname);
 const { title = defaults.title, description = defaults.description, active = '', structuredData = null, noindex = false } = Astro.props;
 const canonical = canonicalUrl(Astro.url.pathname);
-const pageTitle = title === 'Teikas' ? 'Latviešu tautas teikas — Pētera Šmita krājums | LU' : `${title} – Teikas`;
+const pageTitle = title === 'Teikas' ? 'Latviešu tautas teikas – Pētera Šmita krājums | LU' : `${title} – Teikas`;
 const siteUrl = 'https://dhc.lu.lv/teikas/';
 const schema = {
   '@context':'https://schema.org',
   '@graph':[
     {'@type':'Organization','@id':`${siteUrl}#publisher`,name:'LU Digitālo humanitāro zinātņu centrs',url:'https://dhc.lu.lv/'},
-    {'@type':'WebSite','@id':`${siteUrl}#website`,url:siteUrl,name:'Teikas — Latviešu tautas teikas',inLanguage:['lv','de','en'],publisher:{'@id':`${siteUrl}#publisher`}},
+    {'@type':'WebSite','@id':`${siteUrl}#website`,url:siteUrl,name:'Teikas – Latviešu tautas teikas',inLanguage:['lv','de','en'],publisher:{'@id':`${siteUrl}#publisher`}},
     {'@type':active === 'home' ? 'CollectionPage' : 'WebPage','@id':`${canonical}#webpage`,url:canonical,name:pageTitle,description,inLanguage:'lv',isPartOf:{'@id':`${siteUrl}#website`},publisher:{'@id':`${siteUrl}#publisher`}},
     ...(structuredData ? [structuredData] : []),
   ],
@@ -44,7 +44,7 @@ const base = import.meta.env.BASE_URL;
     {import.meta.env.PROD && !Astro.url.pathname.startsWith(`${base}stats/`) && <script is:inline async src="https://gc.zgo.at/count.js" data-goatcounter="https://ludhc.goatcounter.com/count" data-goatcounter-settings={JSON.stringify({path:new URL(canonical).pathname})}></script>}
     <link rel="sitemap" type="application/xml" href={`${siteUrl}sitemap.xml`} />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Teikas — Latviešu tautas teikas" />
+    <meta property="og:site_name" content="Teikas – Latviešu tautas teikas" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />

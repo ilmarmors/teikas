@@ -950,9 +950,9 @@
     "en": "Open filtered texts"
   },
   "map.noYear": {
-    "lv": "—",
-    "de": "—",
-    "en": "—"
+    "lv": "–",
+    "de": "–",
+    "en": "–"
   },
   "map.noSelection": {
     "lv": "Atlasiet vietu kartē",
@@ -1590,9 +1590,9 @@
     "en": "Dark map"
   },
   "map.basemapSatellite": {
-    "lv": "Satelīts — nepieciešama piekļuve",
-    "de": "Satellit — Zugang erforderlich",
-    "en": "Satellite — access required"
+    "lv": "Satelīts – nepieciešama piekļuve",
+    "de": "Satellit – Zugang erforderlich",
+    "en": "Satellite – access required"
   },
   "map.networkSimilarity": {
     "lv": "Tematu līdzība",
@@ -1810,7 +1810,7 @@
     "en": "Choose a second place to compare."
   },
   "map.onlyIn": {
-    "lv": "Tikai — {place}",
+    "lv": "Tikai – {place}",
     "de": "Nur in {place}",
     "en": "Only in {place}"
   },
@@ -3155,9 +3155,9 @@
     "en": "Thank you! Your report has been received."
   },
   "feedback.failed": {
-    "lv": "Neizdevās saņemt apstiprinājumu. Apraksts ir saglabāts formā — mēģini vēlreiz.",
+    "lv": "Neizdevās saņemt apstiprinājumu. Apraksts ir saglabāts formā – mēģini vēlreiz.",
     "de": "Keine Bestätigung erhalten. Der Text bleibt im Formular. Bitte versuchen Sie es erneut.",
-    "en": "No confirmation received. Your text is still in the form — please try again."
+    "en": "No confirmation received. Your text is still in the form – please try again."
   },
   "feedback.unavailable": {
     "lv": "Ziņojumu nosūtīšana vēl nav pieslēgta.",
