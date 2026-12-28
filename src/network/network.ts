@@ -4,7 +4,9 @@ import {positionWithMotion,motionAmplitudeScale} from './network-motion.js';
 import {buildRelationships,buildFreeNetwork,freeFields,defaultFreeFields,relationshipSelection,nodeConnectionSizes} from './network-data.js';
 import {UNKNOWN} from './statistics.js';
 import {networkCopy as copy, settingsCopy, extraCopy,nodeSizeCopy,networkUnknownCopy} from './copy';
-type NetworkOptions={lang:()=> 'lv'|'de'|'en';types:any[];topics:any[];change:()=>void;sync:()=>void;metadataLabels:Record<string,Record<string,string>>};
+// How a change enters the browser history: a new step, an update of the current entry, or not at all (state that is not in the URL).
+type HistoryStep='push'|'replace'|'none';
+type NetworkOptions={lang:()=> 'lv'|'de'|'en';types:any[];topics:any[];change:(step:HistoryStep)=>void;sync:()=>void;metadataLabels:Record<string,Record<string,string>>};
 export function createNetwork({lang,types,topics,change,sync,metadataLabels}:NetworkOptions){
  let layout='free',left='county',right='typeId',limit=10000,labels=true,allLabels=false,nodeSize=1,textSize=1,filtersOpen=!matchMedia('(max-width:700px)').matches;
  let palette='troll',threadBrightness=1,sizeMode='connections';
@@ -30,9 +32,9 @@ export function createNetwork({lang,types,topics,change,sync,metadataLabels}:Net
   return metadataLabels[field]?.[value] || value;
  }
  const selectedRows=(rows:any[])=>relationshipSelection(rows,selection);
- function commit(){
+ function commit(step:HistoryStep='push'){
   try{localStorage.setItem('teikas-network-visual',JSON.stringify({motionPaused:moving?'0':'1',motion,intensity,animation,shape,palette,threadBrightness,nodeSize,sizeMode,labelSize:textSize}));}catch{}
-  change();
+  change(step);
  }
  function read(params:URLSearchParams){
   params=new URLSearchParams(params);
@@ -160,7 +162,7 @@ export function createNetwork({lang,types,topics,change,sync,metadataLabels}:Net
   if(selection&&target.matches('.ml-network-background,.ml-network-svg,.ml-network-stage')){selection=null;commit();return true;}
   const action=target.closest<HTMLElement>('[data-network-action]')?.dataset.networkAction;if(!action)return false;
   if(action==='texts'){presentation=false;return false;}
-  if(action==='fullscreen'){presentation=!presentation;settingsOpen=false;scaleControl=null;commit();root.querySelector<HTMLElement>('[data-network-action="fullscreen"]')?.focus({preventScroll:true});return true;}
+  if(action==='fullscreen'){presentation=!presentation;settingsOpen=false;scaleControl=null;commit('none');root.querySelector<HTMLElement>('[data-network-action="fullscreen"]')?.focus({preventScroll:true});return true;}
   if(action==='zoomIn'||action==='zoomOut'){zoom=Math.max(.35,Math.min(8,zoom*(action==='zoomIn'?1.35:1/1.35)));updateCamera(root);return true;}
   if(action==='fit'){clock=0;graphKey='';arrange();refreshSVG(root);return true;}
   if(action.startsWith('category-')){const field=action.slice(9);enabledFields=enabledFields.includes(field)?enabledFields.filter(f=>f!==field):[...enabledFields,field];reset();}
@@ -175,7 +177,7 @@ export function createNetwork({lang,types,topics,change,sync,metadataLabels}:Net
   if(action==='filters')filtersOpen=!filtersOpen;
   if(action==='clear')selection=null;
   if(action==='labels'){if(!labels){labels=true;allLabels=false;}else if(!allLabels)allLabels=true;else{labels=false;allLabels=false;}}
-  commit();const focusTarget=action==='filters'?(filtersOpen?'.ml-network-filters .ml-mobile-filter-close':'.ml-network-toolbar [data-network-action="filters"]'):action==='settings'?'[aria-controls="ml-network-settings"]':`[data-network-action="${action}"]`;root.querySelector<HTMLElement>(focusTarget)?.focus({preventScroll:true});return true;
+  commit(['filters','settings','scatter'].includes(action)||action.startsWith('scale-')?'none':'push');const focusTarget=action==='filters'?(filtersOpen?'.ml-network-filters .ml-mobile-filter-close':'.ml-network-toolbar [data-network-action="filters"]'):action==='settings'?'[aria-controls="ml-network-settings"]':`[data-network-action="${action}"]`;root.querySelector<HTMLElement>(focusTarget)?.focus({preventScroll:true});return true;
  }
  function handleSetting(root:HTMLElement,target:HTMLInputElement|HTMLSelectElement){
   const setting=target.dataset.networkSetting;if(!setting)return false;
@@ -191,7 +193,7 @@ export function createNetwork({lang,types,topics,change,sync,metadataLabels}:Net
   if(setting==='threadBrightness')threadBrightness=Number(target.value);
   if(setting==='nodeSize')nodeSize=Number(target.value);if(setting==='textSize')textSize=Number(target.value);
   if(['layout','left','right','limit'].includes(setting))reset();
-  commit();root.querySelector<HTMLElement>(`[data-network-setting="${setting}"]`)?.focus({preventScroll:true});return true;
+  commit(target.type==='range'?'replace':'push');root.querySelector<HTMLElement>(`[data-network-setting="${setting}"]`)?.focus({preventScroll:true});return true;
  }
  function attach(root:HTMLElement){
   root.addEventListener('input',event=>{
@@ -220,11 +222,11 @@ export function createNetwork({lang,types,topics,change,sync,metadataLabels}:Net
   root.addEventListener('touchcancel',()=>{pinch=null;});
   document.addEventListener('click',event=>{
    const target=event.target as Element;
-   if(scaleControl&&!target.closest('.ml-network-scale')){scaleControl=null;commit();}
+   if(scaleControl&&!target.closest('.ml-network-scale')){scaleControl=null;commit('none');}
    if(!settingsOpen||!root.isConnected||target.closest('#ml-network-settings,[data-network-action="settings"]'))return;
-   settingsOpen=false;commit();
+   settingsOpen=false;commit('none');
   });
-  root.addEventListener('keydown',event=>{if(scaleControl&&event.key==='Escape'){event.preventDefault();const previous=scaleControl;scaleControl=null;commit();root.querySelector<HTMLElement>(`[data-network-action="scale-${previous}"]`)?.focus();return;}if(settingsOpen&&event.key==='Escape'){event.preventDefault();settingsOpen=false;commit();root.querySelector<HTMLElement>('[aria-controls="ml-network-settings"]')?.focus();return;}if(presentation&&event.key==='Tab'){const items=[...root.querySelectorAll<HTMLElement>('.ml-network-workspace button:not(:disabled),.ml-network-workspace [tabindex="0"],.ml-network-workspace select,.ml-network-workspace input')].filter(el=>el.tabIndex>=0&&!el.closest('[hidden],[inert]')&&el.getClientRects().length>0);if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0]?.focus();}}if(presentation&&filtersOpen&&matchMedia('(max-width:850px)').matches&&event.key==='Escape'){event.preventDefault();filtersOpen=false;commit();root.querySelector<HTMLElement>('.ml-network-toolbar [data-network-action="filters"]')?.focus({preventScroll:true});return;}if(presentation&&event.key==='Escape'){event.preventDefault();presentation=false;commit();root.querySelector<HTMLElement>('[data-network-action="fullscreen"]')?.focus({preventScroll:true});return;}const target=event.target as HTMLElement;if(target.matches('[data-network-node],[data-network-edge]')&&['Enter',' '].includes(event.key)){event.preventDefault();if(target.hasAttribute('data-network-node'))select(root,Number(target.dataset.networkNode),false,event.shiftKey);else handleClick(root,target);}});
+  root.addEventListener('keydown',event=>{if(scaleControl&&event.key==='Escape'){event.preventDefault();const previous=scaleControl;scaleControl=null;commit('none');root.querySelector<HTMLElement>(`[data-network-action="scale-${previous}"]`)?.focus();return;}if(settingsOpen&&event.key==='Escape'){event.preventDefault();settingsOpen=false;commit('none');root.querySelector<HTMLElement>('[aria-controls="ml-network-settings"]')?.focus();return;}if(presentation&&event.key==='Tab'){const items=[...root.querySelectorAll<HTMLElement>('.ml-network-workspace button:not(:disabled),.ml-network-workspace [tabindex="0"],.ml-network-workspace select,.ml-network-workspace input')].filter(el=>el.tabIndex>=0&&!el.closest('[hidden],[inert]')&&el.getClientRects().length>0);if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus();}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0]?.focus();}}if(presentation&&filtersOpen&&matchMedia('(max-width:850px)').matches&&event.key==='Escape'){event.preventDefault();filtersOpen=false;commit('none');root.querySelector<HTMLElement>('.ml-network-toolbar [data-network-action="filters"]')?.focus({preventScroll:true});return;}if(presentation&&event.key==='Escape'){event.preventDefault();presentation=false;commit('none');root.querySelector<HTMLElement>('[data-network-action="fullscreen"]')?.focus({preventScroll:true});return;}const target=event.target as HTMLElement;if(target.matches('[data-network-node],[data-network-edge]')&&['Enter',' '].includes(event.key)){event.preventDefault();if(target.hasAttribute('data-network-node'))select(root,Number(target.dataset.networkNode),false,event.shiftKey);else handleClick(root,target);}});
   root.addEventListener('pointerdown',event=>{
    suppressClick=false;
    if(event.button!==0||pinch)return;const target=event.target as Element,svg=target.closest<SVGSVGElement>('.ml-network-svg');

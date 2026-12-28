@@ -14,7 +14,7 @@ type Filter = 'county' | 'collector' | 'narrator' | 'decade' | 'translation';
 type Filters = Partial<Record<Filter,string>>;
 type Row = Type['records'][number] & {typeId:string;code:string;typeLv:string;typeDe:string;topic:string};
 type Scope = {topic?:Topic;type?:Type};
-type Options = {section?:string;types:Type[];topics:Topic[];base:string;lang:()=> 'lv'|'de'|'en';scopeChange:(topic?:Topic,type?:Type)=>void;stateChange:()=>void;metadataLabels:Record<string,Record<string,string>>};
+type Options = {section?:string;types:Type[];topics:Topic[];base:string;lang:()=> 'lv'|'de'|'en';scopeChange:(topic?:Topic,type?:Type)=>void;stateChange:(push?:boolean)=>void;metadataLabels:Record<string,Record<string,string>>};
 export function createDashboard(options: Options) {
  const {types,topics,base,lang,metadataLabels} = options;
  const named=(field:string,value:string)=>metadataLabels[field]?.[value]||value;
@@ -24,7 +24,7 @@ export function createDashboard(options: Options) {
  const titleFilters=document.getElementById('ml-title-filters');
  titleFilters?.addEventListener('click',event=>{const button=(event.target as Element).closest<HTMLElement>('button');if(!button)return;if(button.dataset.removeFilter)remove(button.dataset.removeFilter);else if(button.hasAttribute('data-reset-stats')){network.reset();filters={};typeQuery='';options.scopeChange(undefined,undefined);}});
  let view=networkEnabled?'network':'overview';
- const network=createNetwork({types,topics,lang,metadataLabels,sync:options.stateChange,change:()=>{previewSize=12;render();options.stateChange();}});
+ const network=createNetwork({types,topics,lang,metadataLabels,sync:()=>options.stateChange(false),change:step=>{previewSize=12;render();if(step!=='none')options.stateChange(step==='push');}});
  network.attach(root);
  const tr = (key:keyof typeof dashboardCopy.en) => dashboardCopy[lang()][key];
  const esc = (value:unknown) => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));

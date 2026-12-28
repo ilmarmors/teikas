@@ -1,4 +1,5 @@
 import {sectionScope} from '../lib/section-scope';
+import {createUrlHistory} from '../lib/url-history.js';
 import {createDashboard} from './dashboard';
 import type {types as collection, topics as topicData} from './data';
 type Type=typeof collection[number];
@@ -11,6 +12,7 @@ const lang=()=> (document.documentElement.dataset.uiLang||'lv') as 'lv'|'de'|'en
 let selectedTopic:Topic|undefined;
 let selectedType:Type|undefined;
 const codeKey=(type:Type)=>type.id;
+const urlHistory=createUrlHistory();
 const dashboard=createDashboard({section:subsection,types,topics,base,lang,scopeChange:(topic,type)=>{selectedTopic=topic;selectedType=type;sync(true);render();},stateChange:()=>sync(true)});
 function read(){
  const params=new URLSearchParams(location.search);
@@ -24,7 +26,7 @@ function sync(push=false){
  dashboard.write(params);
  if(selectedTopic)params.set('topic',selectedTopic.id);
  if(selectedType)params.set('type',codeKey(selectedType));
- history[push?'pushState':'replaceState']({},'',location.pathname+(params.size?'?'+params:'')+'#overview');
+ urlHistory[push?'push':'replace'](location.pathname+(params.size?'?'+params:'')+'#overview');
 }
 function render(){dashboard.render({topic:selectedTopic,type:selectedType});}
 window.addEventListener('ui-language-change',render);
