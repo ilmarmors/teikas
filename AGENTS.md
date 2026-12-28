@@ -9,10 +9,10 @@ npm ci                        # Node 22, as in CI
 npm run dev
 npm run check                 # astro check (types)
 npm run build                 # output in build/
-node --test tests/*.test.js   # build first: several tests read build/
+npm test                      # build first: several tests read build/
 ```
 
-- Before finishing a code change, run check, build and tests, in that order. CI runs only check and build, so test failures are not caught there.
+- Before finishing a code change, run check, build and tests, in that order. CI runs the same steps on `main` with the live translation sheet; a failure in any of them blocks the deploy.
 - `npm run test:data` and `npm run data:generate` need `.venv` with `openpyxl` and `latvian_legends_master_data.xlsx`, which are not in the repository. If they are missing, say so; do not work around it.
 
 ## Do not
