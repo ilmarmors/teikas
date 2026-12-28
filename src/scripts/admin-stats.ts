@@ -59,9 +59,9 @@ function tab(name:string){activeTab=name;root.querySelectorAll<HTMLButtonElement
 root.querySelectorAll<HTMLButtonElement>('[data-stats-tab]').forEach(button=>button.addEventListener('click',()=>tab(button.dataset.statsTab!)));
 el('[data-stats-tabs]').addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();tab(event.key==='Home'?'visits':event.key==='End'?'reports':activeTab==='visits'?'reports':'visits');el<HTMLButtonElement>(`[data-stats-tab="${activeTab}"]`).focus();}});
 
-function rows(items:{label:string;count:number;path?:string}[],heading=tr('page')){return items.length?`<table><thead><tr><th scope="col">${esc(heading)}</th><th scope="col">${tr('visits')}</th></tr></thead><tbody>${items.map(item=>`<tr><td>${item.path?`<a href="https://dhc.lu.lv${esc(item.path)}" target="_blank" rel="noopener noreferrer">${esc(normalizeDisplayDashes(item.label))}</a>`:esc(normalizeDisplayDashes(item.label))}</td><td>${format(item.count)}</td></tr>`).join('')}</tbody></table>`:`<p class="search-help">${tr('noVisits')}</p>`;}
+function rows(items:{label:string;count:number;path?:string}[],heading=tr('page')){return items.length?`<table><thead><tr><th scope="col">${esc(heading)}</th><th scope="col">${esc(tr('visits'))}</th></tr></thead><tbody>${items.map(item=>`<tr><td>${item.path?`<a href="https://dhc.lu.lv${esc(item.path)}" target="_blank" rel="noopener noreferrer">${esc(normalizeDisplayDashes(item.label))}</a>`:esc(normalizeDisplayDashes(item.label))}</td><td>${format(item.count)}</td></tr>`).join('')}</tbody></table>`:`<p class="search-help">${esc(tr('noVisits'))}</p>`;}
 function dimensionRows(items:Dimension[]|null|undefined,kind:'screens'|'countries'){
- if(!items)return `<p class="search-help">${tr('breakdownUnavailable')}</p>`;
+ if(!items)return `<p class="search-help">${esc(tr('breakdownUnavailable'))}</p>`;
  const regions=new Intl.DisplayNames([lang()],{type:'region'});
  return rows(items.map(item=>{
   let label=item.name||tr('unknown');
@@ -102,7 +102,7 @@ function renderReports(){
  el('[data-stats-reports]').innerHTML=items.length?items.map(item=>{
   let href='';try{const url=new URL(item.page);if(url.protocol==='https:'&&['dhc.lu.lv','ul-dhc.github.io'].includes(url.hostname)&&url.pathname.startsWith('/teikas/'))href=url.href;}catch{}
   return `<article><div class="stats-report-meta"><time>${esc(new Date(item.date).toLocaleString(lang(),{timeZone:'Europe/Riga'}))}</time><span>${esc(item.kind)}</span><span>${esc(item.status)}</span></div><p class="stats-report-text">${esc(item.description)}</p><p class="stats-report-link">${href?`<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(item.page)}</a>`:esc(item.page)}</p></article>`;
- }).join(''):`<p class="search-help">${tr('noReports')}</p>`;
+ }).join(''):`<p class="search-help">${esc(tr('noReports'))}</p>`;
 }
 el('[data-stats-report-search]').addEventListener('input',renderReports);
 window.addEventListener('ui-language-change',translate);translate();

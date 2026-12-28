@@ -11,7 +11,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-csp-worker.js?worker&url";
 maplibregl.setWorkerUrl(workerUrl);
 import { buildMetadataNetwork, strongestConnectionIds, indexNetworkEdges, networkRenderCollection, visibleNetworkEdges } from "./networks.js";
 import { installUncertaintyStrokes } from "./uncertainty";
-import { placeProfileMarkup, placeProfileSelection, pointCoordinateKey } from "./place-profile";
+import { escapeHtml, placeProfileMarkup, placeProfileSelection, pointCoordinateKey } from "./place-profile";
 import type { LegendProperties, MapDataset, PlaceProperties, NetworkEdge, NetworkNode } from "./types";
 const page = document.querySelector<HTMLElement>("[data-map-page]")!,
   mapStage = page.querySelector<HTMLElement>(".map-stage")!,
@@ -76,6 +76,7 @@ const dataset = JSON.parse(
     typeof (window as any).teikasT === "function"
       ? (window as any).teikasT(key, values)
       : key,
+  trHtml = (key: string, values: Record<string, string | number> = {}) => escapeHtml(tr(key, values)),
   formatter = () => new Intl.NumberFormat(document.documentElement.lang),
   params = new URLSearchParams(location.search);
 const subsection = sectionScope(params.get('section'));
@@ -875,7 +876,7 @@ const renderLegend = (properties: LegendProperties) => {
       (english ? properties.themeDe : properties.themeLv) ||
       properties.themeLv;
   panel.hidden = false;
-  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow" data-legend-profile="${properties.id}">${tr("map.profile.legend")} · ${properties.id}</p>${!mapped?`<p class="map-panel-note">${document.documentElement.dataset.uiLang==='de'?'Für diese Sage sind keine Koordinaten bekannt.':document.documentElement.dataset.uiLang==='en'?'No coordinates are known for this legend.':'Šai teikai nav zināmu koordinātu.'}</p>`:''}<h2>${title}</h2><dl><div><dt>${tr("meta.place")}</dt><dd>${properties.placeName}</dd></div>${theme ? `<div><dt>${tr("meta.theme")}</dt><dd>${theme}</dd></div>` : ""}${properties.narrator ? `<div><dt>${tr("meta.narrator")}</dt><dd>${properties.narrator}</dd></div>` : ""}${properties.collector ? `<div><dt>${tr("meta.collector")}</dt><dd>${properties.collector}</dd></div>` : ""}<div><dt>${tr("meta.year")}</dt><dd>${properties.year || tr("map.noYear")}</dd></div></dl><a class="button" href="${base}teksti/${properties.id}/"><span>${tr("map.openLegend")}</span><i data-lucide="arrow-right"></i></a>${mapped&&placeCount?`<button class="button button-secondary" type="button" data-open-point-place="${properties.placeId}">${tr("map.openPlaceLegends")} (${placeCount})</button>`:''}`;
+  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow" data-legend-profile="${properties.id}">${trHtml("map.profile.legend")} · ${properties.id}</p>${!mapped?`<p class="map-panel-note">${document.documentElement.dataset.uiLang==='de'?'Für diese Sage sind keine Koordinaten bekannt.':document.documentElement.dataset.uiLang==='en'?'No coordinates are known for this legend.':'Šai teikai nav zināmu koordinātu.'}</p>`:''}<h2>${escapeHtml(title)}</h2><dl><div><dt>${trHtml("meta.place")}</dt><dd>${escapeHtml(properties.placeName)}</dd></div>${theme ? `<div><dt>${trHtml("meta.theme")}</dt><dd>${escapeHtml(theme)}</dd></div>` : ""}${properties.narrator ? `<div><dt>${trHtml("meta.narrator")}</dt><dd>${escapeHtml(properties.narrator)}</dd></div>` : ""}${properties.collector ? `<div><dt>${trHtml("meta.collector")}</dt><dd>${escapeHtml(properties.collector)}</dd></div>` : ""}<div><dt>${trHtml("meta.year")}</dt><dd>${properties.year || trHtml("map.noYear")}</dd></div></dl><a class="button" href="${base}teksti/${properties.id}/"><span>${trHtml("map.openLegend")}</span><i data-lucide="arrow-right"></i></a>${mapped&&placeCount?`<button class="button button-secondary" type="button" data-open-point-place="${properties.placeId}">${trHtml("map.openPlaceLegends")} (${placeCount})</button>`:''}`;
   (window as any).renderLucideIcons?.();
   panel
     .querySelector("button")
@@ -934,12 +935,12 @@ const renderUnmapped = () => {
   const topThemes = [...themeCounts.values()].sort((first, second) => second.count - first.count || first.label.localeCompare(second.label, english ? "en" : "no")).slice(0, 5),
     largestThemeCount = topThemes[0]?.count || 1,
     themeChart = topThemes.length
-      ? `<section class="place-theme-chart"><h3>${tr("map.placeTopThemes")}</h3><ol>${topThemes.map((theme) => `<li><div><span>${theme.label}</span><strong>${formatter().format(theme.count)}</strong></div><i><b style="--theme-share:${(theme.count / largestThemeCount) * 100}%"></b></i></li>`).join("")}</ol></section>`
+      ? `<section class="place-theme-chart"><h3>${trHtml("map.placeTopThemes")}</h3><ol>${topThemes.map((theme) => `<li><div><span>${escapeHtml(theme.label)}</span><strong>${formatter().format(theme.count)}</strong></div><i><b style="--theme-share:${(theme.count / largestThemeCount) * 100}%"></b></i></li>`).join("")}</ol></section>`
       : "",
     ids = filteredUnmappedLegends.map((properties) => properties.id).filter(Boolean),
     href = ids.length ? `${base}teksti/?selection=${encodeURIComponent(encodeSelection(ids))}` : `${base}teksti/`;
   panel.hidden = false;
-  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${tr("map.analyticalSummary")}</p><h2>${tr("map.unmappedTitle")}</h2><p class="map-panel-note unmapped-panel-note">${tr("map.unmappedExplanation")}</p><dl class="place-summary"><div><dt>${tr("map.legendCount")}</dt><dd>${formatter().format(filteredUnmappedLegends.length)}</dd></div><div><dt>${tr("map.placeThemeCount")}</dt><dd>${formatter().format(themes.size)}</dd></div><div><dt>${tr("map.narrators")}</dt><dd>${formatter().format(narrators.size)}</dd></div><div><dt>${tr("map.collectors")}</dt><dd>${formatter().format(collectors.size)}</dd></div></dl>${themeChart}<a class="button place-browser-button" href="${href}"><span>${tr("map.openLegendBrowser")}</span><i data-lucide="arrow-right"></i></a>`;
+  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${trHtml("map.analyticalSummary")}</p><h2>${trHtml("map.unmappedTitle")}</h2><p class="map-panel-note unmapped-panel-note">${trHtml("map.unmappedExplanation")}</p><dl class="place-summary"><div><dt>${trHtml("map.legendCount")}</dt><dd>${formatter().format(filteredUnmappedLegends.length)}</dd></div><div><dt>${trHtml("map.placeThemeCount")}</dt><dd>${formatter().format(themes.size)}</dd></div><div><dt>${trHtml("map.narrators")}</dt><dd>${formatter().format(narrators.size)}</dd></div><div><dt>${trHtml("map.collectors")}</dt><dd>${formatter().format(collectors.size)}</dd></div></dl>${themeChart}<a class="button place-browser-button" href="${href}"><span>${trHtml("map.openLegendBrowser")}</span><i data-lucide="arrow-right"></i></a>`;
   (window as any).renderLucideIcons?.();
   panel
     .querySelector("button")
@@ -956,7 +957,7 @@ const renderAggregate = (title: string, features: any[], total = features.length
     ids = values.map((value) => value.id).filter(Boolean),
     href = ids.length ? `${base}teksti/?selection=${encodeURIComponent(encodeSelection(ids))}` : `${base}teksti/`;
   panel.hidden = false;
-  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${eyebrow}</p><h2>${title}</h2><dl><div><dt>${tr("map.legendCount")}</dt><dd>${formatter().format(total)}</dd></div><div><dt>${tr("map.dominantTheme")}</dt><dd>${dominantTheme}</dd></div></dl><a class="button" href="${href}"><span>${tr("map.openTexts")}</span><i data-lucide="arrow-right"></i></a>`;
+  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${escapeHtml(eyebrow)}</p><h2>${escapeHtml(title)}</h2><dl><div><dt>${trHtml("map.legendCount")}</dt><dd>${formatter().format(total)}</dd></div><div><dt>${trHtml("map.dominantTheme")}</dt><dd>${escapeHtml(dominantTheme)}</dd></div></dl><a class="button" href="${href}"><span>${trHtml("map.openTexts")}</span><i data-lucide="arrow-right"></i></a>`;
   (window as any).renderLucideIcons?.();
   panel.querySelector("button")?.addEventListener("click", () => renderPanel());
 };
@@ -1261,16 +1262,15 @@ const renderNetworkNodePanel = (id: string) => {
   activeNetworkNode = id;
   const related = [...(adjacentEdges.get(id) || [])]
     .sort((a, b) => b.sharedCount - a.sharedCount);
-  const escapeText = (value: string) => value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!);
   const relatedList = related.slice(0, 5).map((edge) => {
     const other = networkNodes.find((item) => item.id === (edge.fromId === id ? edge.toId : edge.fromId));
     if (!other) return "";
-    return `<li><button type="button" data-network-related="${escapeText(other.id)}"><span>${escapeText(other.name)}<small>${networkKindLabel(other)}</small></span><strong>${formatter().format(edge.sharedCount)}</strong><i data-lucide="chevron-right"></i></button></li>`;
+    return `<li><button type="button" data-network-related="${escapeHtml(other.id)}"><span>${escapeHtml(other.name)}<small>${escapeHtml(networkKindLabel(other))}</small></span><strong>${formatter().format(edge.sharedCount)}</strong><i data-lucide="chevron-right"></i></button></li>`;
   }).join("");
   panel.hidden = false;
   panel.innerHTML = sharedPlaceProfile(node.id.replace(/^place:/, ""), node.name, {
     tone: node.color, connections: node.connectionCount, networkRecords: node.count,
-    extra: relatedList ? `<p class="place-connection-key">${tr(networkType.value === "collectors" ? "map.networkSharedCollectors" : "map.sharedPlots")}</p><ul class="network-profile-links">${relatedList}</ul>` : "",
+    extra: relatedList ? `<p class="place-connection-key">${trHtml(networkType.value === "collectors" ? "map.networkSharedCollectors" : "map.sharedPlots")}</p><ul class="network-profile-links">${relatedList}</ul>` : "",
   });
   panel.querySelectorAll<HTMLButtonElement>("[data-network-related]").forEach((button) => button.addEventListener("click", () => renderNetworkNodePanel(button.dataset.networkRelated!)));
   panel.querySelector(".map-panel-close")?.addEventListener("click", () => { activeNetworkNode = null; panel.hidden = true; applyNetworkFocus(null); });
@@ -1281,10 +1281,9 @@ const renderNetworkEdgePanel = (id: string) => {
   const edge = networkEdges.find((item) => item.id === id);
   if (!edge) return;
   const from = networkNodes.find(node => node.id === edge.fromId)!, to = networkNodes.find(node => node.id === edge.toId)!;
-  const escapeText = (value: string) => value.replace(/[&<>"']/g, character => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[character]!);
-  const rows = edge.strongest.map(item => `<li><span>${escapeText(item.plot)}</span><strong>${item.from} / ${item.to}</strong></li>`).join("");
+  const rows = edge.strongest.map(item => `<li><span>${escapeHtml(item.plot)}</span><strong>${item.from} / ${item.to}</strong></li>`).join("");
   panel.hidden = false;
-  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${tr("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${tr("map.profile.connection")}</p><h2>${escapeText(from.name)} ↔ ${escapeText(to.name)}</h2><p class="network-panel-count">${tr(networkType.value === "collectors" ? (edge.sharedCount === 1 ? "map.networkSharedCollectorCountOne" : "map.networkSharedCollectorCount") : "map.networkSharedTypeCount", { count: formatter().format(edge.sharedCount) })}</p><p class="map-panel-note">${tr(networkType.value === "collectors" ? "map.networkCollectorRecordCounts" : "map.networkTypeRecordCounts", { from: from.name, to: to.name })}</p><ul class="network-ranked">${rows}</ul><a class="button" href="${recordHref(edge.legendIds || [])}"><span>${tr("map.openTexts")}</span><i data-lucide="arrow-right"></i></a>`;
+  panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${trHtml("map.profile.connection")}</p><h2>${escapeHtml(from.name)} ↔ ${escapeHtml(to.name)}</h2><p class="network-panel-count">${trHtml(networkType.value === "collectors" ? (edge.sharedCount === 1 ? "map.networkSharedCollectorCountOne" : "map.networkSharedCollectorCount") : "map.networkSharedTypeCount", { count: formatter().format(edge.sharedCount) })}</p><p class="map-panel-note">${trHtml(networkType.value === "collectors" ? "map.networkCollectorRecordCounts" : "map.networkTypeRecordCounts", { from: from.name, to: to.name })}</p><ul class="network-ranked">${rows}</ul><a class="button" href="${recordHref(edge.legendIds || [])}"><span>${trHtml("map.openTexts")}</span><i data-lucide="arrow-right"></i></a>`;
   panel.querySelector(".map-panel-close")?.addEventListener("click", () => { panel.hidden = true; });
   (window as any).renderLucideIcons?.();
 };
