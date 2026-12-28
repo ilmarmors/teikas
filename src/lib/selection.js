@@ -39,13 +39,19 @@ export const readSelection=location=>new URLSearchParams(location.search).get('s
 export const fragmentView=hash=>hash.slice(1).split('&')[0];
 // Changing only the fragment does not load the page again, and the skip link would replace the fragment.
 export function watchSelection(changed=()=>{}, win=window) {
- const current=readSelection(win.location);
+ let current=readSelection(win.location);
  win.addEventListener('hashchange',()=>{if(readSelection(win.location)!==current)changed();});
  win.document.querySelector('.skip-link')?.addEventListener('click',event=>{
   const target=win.document.getElementById('saturs');
   if(!target||!new URLSearchParams(win.location.hash.slice(1)).has('selection'))return;
   event.preventDefault();target.tabIndex=-1;target.focus();
  });
+ // Removes scope parameters from the address once the visitor has cleared them on the page.
+ return (/** @type {string[]} */ ...names)=>{
+  const url=new URL(win.location.href);names.forEach(name=>url.searchParams.delete(name));
+  if(names.includes('selection'))url.hash=url.hash.slice(1).split('&').filter(part=>!part.startsWith('selection=')).join('&');
+  win.history.replaceState(win.history.state,'',url);current=readSelection(win.location);
+ };
 }
 
 // A missing selection means the full dataset; an explicit empty/invalid one stays empty.

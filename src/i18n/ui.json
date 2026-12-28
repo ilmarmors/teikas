@@ -619,6 +619,16 @@
     "de": "Ohne undatierte Texte",
     "en": "Without undated texts"
   },
+  "browser.selectionTag": {
+    "lv": "Teiku atlase ({count})",
+    "de": "Sagenauswahl ({count})",
+    "en": "Selected legends ({count})"
+  },
+  "browser.countTag": {
+    "lv": "{label}: {count} no {total}",
+    "de": "{label}: {count} von {total}",
+    "en": "{label}: {count} of {total}"
+  },
   "browser.expand": {
     "lv": "Izvērst teiku: {value}",
     "de": "Sage erweitern: {value}",
