@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {buildProfiles,matchingRecords,matchPerson,textsHref} from '../src/persons/model.js';
-import {decodeSelection} from '../src/lib/selection.js';
+import {decodeSelection,readSelection} from '../src/lib/selection.js';
 const read=name=>JSON.parse(readFileSync(`teikas_json/${name}.json`,'utf8'));
 const legends=read('legends'),collectors=read('collectors'),narrators=read('narrators');
 const records=legends.map(r=>({...r,chapterLv:r.chapter.lv,place:r.placeId,collector:r.collectorId,narrator:r.narratorId}));
@@ -15,7 +15,7 @@ test('every person profile and relationship preserves the exact source records',
   for(const [groups,field] of [[p.themes,'chapterLv'],[p.places,'placeId'],[p.peers,p.role==='collector'?'narratorId':'collectorId']])for(const g of groups)assert.deepEqual(g.ids,expected.filter(id=>byId.get(id)[field]===g.id));
   const url=new URL(textsHref('/teikas/',p),'https://example.com');
   assert.equal(url.searchParams.get(p.role),p.id);
-  assert.deepEqual(decodeSelection(url.searchParams.get('selection'),records).sort(),[...expected].sort());
+  assert.deepEqual(decodeSelection(readSelection(url),records).sort(),[...expected].sort());
  }
 });
 test('people with matching names remain distinct source identities',()=>{
@@ -36,7 +36,7 @@ test('unknown collectors use exact record selections in every explorer',async()=
  for(const href of Object.values(explorationHrefs('/teikas/',profile))){
   const url=new URL(href,'https://example.org');
   assert.equal(url.searchParams.has('collector'),false);
-  assert.deepEqual(decodeSelection(url.searchParams.get('selection'),records).sort(),[...profile.ids].sort());
+  assert.deepEqual(decodeSelection(readSelection(url),records).sort(),[...profile.ids].sort());
  }
 });
 

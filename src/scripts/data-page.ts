@@ -1,7 +1,9 @@
 import workspaceStyle from '../styles/data-workspace.css?inline';
+import {fragmentView,placeSelection,readSelection,watchSelection} from '../lib/selection.js';
 // Keep the established Teikas overview and the full network explorer independent.
 // Each view loads its own styles so one dashboard cannot override the other.
-const view = location.hash === '#overview' ? 'overview' : 'network';
+const view = fragmentView(location.hash) === 'overview' ? 'overview' : 'network';
+watchSelection();
 if (!location.hash) history.replaceState({}, '', location.pathname + location.search + '#network');
 const data = JSON.parse(document.getElementById('ml-data')!.textContent!);
 const overview = JSON.parse(document.getElementById('overview-data')!.textContent!);
@@ -26,7 +28,8 @@ function tabUrl(target: string) {
       if (mapped) params.set(field, mapped);
     }
   }
-  return location.pathname + (params.size ? '?' + params : '') + '#' + target;
+  params.delete('selection');
+  return placeSelection(location.pathname + (params.size ? '?' + params : '') + '#' + target, readSelection(location));
 }
 // Reload only when switching renderers; ordinary filter changes stay interactive.
 document.addEventListener('click', event => {
@@ -36,7 +39,7 @@ document.addEventListener('click', event => {
   const target = link.dataset.dataView!;
   if (target !== view) { history.pushState({}, '', tabUrl(target)); location.reload(); }
 }, true);
-const reloadView = () => { if ((location.hash === '#overview' ? 'overview' : 'network') !== view) location.reload(); };
+const reloadView = () => { if ((fragmentView(location.hash) === 'overview' ? 'overview' : 'network') !== view) location.reload(); };
 window.addEventListener('popstate', reloadView);
 window.addEventListener('hashchange', reloadView);
 const updateTabs = () => {

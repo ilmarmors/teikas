@@ -23,7 +23,7 @@ const base=import.meta.env.BASE_URL;
     const updateHeading=()=>{const lang=document.documentElement.dataset.uiLang;document.querySelector('[data-network-page-title]')!.textContent=lang==='de'?'Daten':lang==='en'?'Data':'Dati'};
     const updateGuide=()=>{const lang=document.documentElement.dataset.uiLang;document.querySelector('[data-network-guide]')!.textContent=lang==='de'?'Hilfe zur Datenerkundung':lang==='en'?'Data exploration guide':'Palīdzība datu izpētei'};
     const guideLink=document.querySelector<HTMLAnchorElement>('.context-help')!;
-    if(location.hash==='#overview')guideLink.href=guideLink.href.replace('#tikls','#dati');
+    if(/^#overview\b/.test(location.hash))guideLink.href=guideLink.href.replace('#tikls','#dati');
     updateGuide();window.addEventListener('ui-language-change',updateGuide);
     updateHeading();window.addEventListener('ui-language-change',updateHeading);
   </script>

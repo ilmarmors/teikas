@@ -64,16 +64,33 @@ test('view changes are steps, sliders update the entry and interface toggles lea
  for(const name of ['nodeSize','textSize','intensity','threadBrightness'])setting(name,'1.2','range');assert.deepEqual(take(),Array(4).fill('replace'));
  for(const name of ['settings','settings','filters','fullscreen','fullscreen','scatter','scale-nodeSize'])action(name);fire('click',{});assert.deepEqual(take(),Array(8).fill('none'));
 });
-test('the network page connects camera updates to the current entry and real changes to new entries',async()=>{
- const b=browser(),payload=JSON.stringify({types:[],topics:[],base:'/teikas/',metadataLabels:{}});
+const importPage=async(file,b)=>{
+ const payload=JSON.stringify({types:[],topics:[],base:'/teikas/',metadataLabels:{}});
  const element=new Proxy(function(){},{get:(_,key)=>key==='textContent'?payload:key===Symbol.toPrimitive?()=>'':key==='querySelectorAll'?()=>[]:key==='dataset'?{}:element,set:()=>true,apply:()=>element});
  Object.assign(globalThis,{zoom:'1',window:b.win,document:element,history:b.win.history,matchMedia:()=>({matches:false,addEventListener(){}}),localStorage:{getItem:()=>null,setItem(){}}});
  Object.defineProperty(globalThis,'location',{configurable:true,get:()=>{const {href,pathname,search,hash}=new URL(b.win.location.href);return {href,pathname,search,hash};}});
- await import('../src/network/main.ts');
+ await import(file);
+};
+test('the network page connects camera updates to the current entry and real changes to new entries',async()=>{
+ const b=browser();await importPage('../src/network/main.ts',b);
  const {sync,change}=globalThis.networkOptions;
  for(let i=2;i<200;i++){globalThis.zoom=String(i);sync();}b.pause();
  assert.equal(b.entries.length,1);assert.match(b.entries[0],/zoom=199/);
  globalThis.zoom='5';change('none');b.pause();assert.equal(b.entries.length,1);assert.match(b.entries[0],/zoom=199/);
  change('replace');b.pause();assert.equal(b.entries.length,1);assert.match(b.entries[0],/zoom=5/);
  globalThis.zoom='6';change('push');change('push');assert.equal(b.entries.length,2);
+});
+test('the network keeps a selection after the # while the view changes',async()=>{
+ const long=Array.from({length:700},(_,i)=>String(130101001+i*2)).join(','),short='130101001,130101003';
+ for(const [index,[address,search,hash]] of [
+  [`/teikas/dati/#network&selection=${encodeURIComponent(long)}`,null,long],
+  [`/teikas/dati/?selection=${encodeURIComponent(long)}#network`,null,long],
+  [`/teikas/dati/?selection=${encodeURIComponent(short)}#network`,short,null],
+ ].entries()){
+  const b=browser('https://example.org'+address);await importPage(`../src/network/main.ts?${index}`,b);
+  globalThis.zoom='3';globalThis.networkOptions.change('push');
+  const url=new URL(b.entries.at(-1));
+  assert.equal(url.searchParams.get('zoom'),'3');assert.equal(url.searchParams.get('selection'),search);
+  assert.equal(new URLSearchParams(url.hash.slice(1)).get('selection'),hash);assert.match(url.hash,/^#network(&|$)/);
+ }
 });

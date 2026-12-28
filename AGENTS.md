@@ -44,7 +44,7 @@ npm test                      # build first: several tests read build/
 
 - **IDs:** legend IDs are 9-digit strings: volume and chapter (4), subsection (2), number (3). Identify people and places by ID, never by name. Collector and narrator IDs are separate sets.
 - **Unknown people and places** are missing metadata. Never turn them into a profile, network node or connection.
-- **Selections in URLs:** use `encodeSelection` and `decodeSelection` from `src/lib/selection.js`; never join raw IDs. No parameter means the whole corpus; an empty or invalid one means no legends.
+- **Selections in URLs:** build links with `selectionHref` and read them with `readSelection` and `decodeSelection` from `src/lib/selection.js`; never join raw IDs or read `?selection=` directly. Long selections go after the `#`, so they never reach the server. No parameter means the whole corpus; an empty or invalid one means no legends.
 - **Names:** display with `formatPersonName`, sort with `comparePersonNames` (by surname).
 - **Years:** use `legendYear`; do not parse years elsewhere.
 - **Links:** include the base path and a trailing slash.

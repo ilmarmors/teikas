@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {flattenTypes, selectRecords, selectionLink, UNKNOWN} from '../src/ml-index/statistics.js';
 import {buildRelationships, relationshipSelection, buildHierarchy} from '../src/ml-index/network-data.js';
-import {encodeSelection,decodeSelection} from '../src/lib/selection.js';
+import {encodeSelection,decodeSelection,readSelection} from '../src/lib/selection.js';
 import {buildMetadataNetwork, strongestConnectionIds, indexNetworkEdges, visibleNetworkEdges, networkRenderCollection} from '../src/map/networks.js';
 import {treemap} from '../src/ml-index/treemap.js';
 const embedded=(file,id)=>JSON.parse(readFileSync(file,'utf8').match(new RegExp(`<script[^>]*id="${id}"[^>]*>(.*?)</script>`,'s'))[1]);
@@ -48,7 +48,7 @@ test('unknown, undated and chapter filters intersect and preserve exact explorer
  const selected=selectRecords(rows,{topic:'13'},{county:UNKNOWN,decade:'undated'});
  assert.deepEqual(selected,expected);assert.ok(selected.length);
  const url=new URL(selectionLink('/teikas/',selected),'https://example.org');
- assert.equal(url.pathname,'/teikas/teksti/');assert.deepEqual(decodeSelection(url.searchParams.get('selection'),rows),expected.map(r=>r.id).sort());
+ assert.equal(url.pathname,'/teikas/teksti/');assert.deepEqual(decodeSelection(readSelection(url),rows),expected.map(r=>r.id).sort());
 });
 test('network connection selections contain precisely their supporting records',()=>{
  const graph=buildRelationships(rows,'county','typeId',24);

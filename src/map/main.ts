@@ -3,7 +3,7 @@ import { formatPersonName } from '../lib/person-names.js';
 import {legendFocusOpacity} from './legend-focus.js';
 import {sectionScope} from '../lib/section-scope';
 import {showPlatformTooltip,movePlatformTooltip,hidePlatformTooltip} from '../scripts/tooltips';
-import {encodeSelection,scopeRecordsToSelection} from '../lib/selection.js';
+import {readSelection,scopeRecordsToSelection,selectionHref,watchSelection} from '../lib/selection.js';
 import {createNetworkTrace} from './network-trace.js';
 import * as maplibregl from "maplibre-gl";
 import { createElement, Maximize, Minimize, MapPin } from "lucide";
@@ -80,7 +80,9 @@ const dataset = JSON.parse(
   formatter = () => new Intl.NumberFormat(document.documentElement.lang),
   params = new URLSearchParams(location.search);
 const subsection = sectionScope(params.get('section'));
-const selectedLegendIds=params.has('selection')?new Set(scopeRecordsToSelection([...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends],params.get('selection')).map(record=>record.id)):null;
+const mapSelection=readSelection(location);
+watchSelection(()=>location.reload());
+const selectedLegendIds=mapSelection!==null?new Set(scopeRecordsToSelection([...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends],mapSelection).map(record=>record.id)):null;
 let legendContext = [...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends].find(record=>record.id===params.get('legend'))?.id || '';
 const placeUncertaintyById = new Map(dataset.places.features.map(place => [place.properties.id, place.properties.geography?.mapUncertainty?.kind || 'none']));
 for (const feature of dataset.legends.features) (feature.properties as any).locationUncertain = ['area', 'ambiguous'].includes(placeUncertaintyById.get(feature.properties.placeId) || 'none') ? 1 : 0;
@@ -463,13 +465,13 @@ const updateCount = () => {
   visibleCount.textContent = formatter().format(value);
   countText.replaceChildren(document.createTextNode(countPrefix), visibleCount, document.createTextNode(countSuffix || ""));
   const visibleIds = visibleFeatures.map((feature) => feature.properties.id);
-  if (visibleIds.length) countLabel.href = `${base}teksti/?selection=${encodeURIComponent(encodeSelection(visibleIds))}`;
+  if (visibleIds.length) countLabel.href = selectionHref(`${base}teksti/`, visibleIds);
   else countLabel.removeAttribute("href");
   const unlocatedLink = page.querySelector<HTMLAnchorElement>("[data-map-unlocated-count]")!;
   unlocatedLink.hidden = filteredUnmappedLegends.length === 0;
   const unlocatedText = tr("map.unlocatedCount", { count: formatter().format(filteredUnmappedLegends.length) });
   unlocatedLink.querySelector("span")!.textContent = unlocatedText;
-  unlocatedLink.href = `${base}teksti/?selection=${encodeURIComponent(encodeSelection(filteredUnmappedLegends.map(record => record.id)))}`;
+  unlocatedLink.href = selectionHref(`${base}teksti/`, filteredUnmappedLegends.map(record => record.id));
   unlocatedLink.dataset.tooltip = tr("map.coordinateCountDetails", { mapped: formatter().format(filteredFeatures.length), unmapped: formatter().format(filteredUnmappedLegends.length) });
   unlocatedLink.setAttribute("aria-label", unlocatedLink.dataset.tooltip!);
   countLabel.setAttribute("aria-disabled", String(visibleIds.length === 0));
@@ -838,7 +840,7 @@ const sharedPlaceProfile = (placeId: string, name: string, options: {tone?: stri
   const { records } = selection;
   const recordedPlaces = locationPlaces.length > 1 ? selection.recordedPlaces.map(place => ({...place, href: recordHref(place.legendIds)})) : undefined;
   const profileName = grouped ? selection.recordedPlaces.filter(place => place.count > 0).map(place => place.name).join(" / ") : name;
-  return placeProfileMarkup({name: profileName, records, recordedPlaces, geography: grouped ? undefined : dataset.places.features.find(place => place.properties.id === placeId)?.properties.geography, grouped, href: `${recordHref(records.map(record => record.id))}${grouped ? "" : `&place=${encodeURIComponent(placeId)}`}`, tone: options.tone || colors.green,
+  return placeProfileMarkup({name: profileName, records, recordedPlaces, geography: grouped ? undefined : dataset.places.features.find(place => place.properties.id === placeId)?.properties.geography, grouped, href: recordHref(records.map(record => record.id), grouped ? "" : placeId), tone: options.tone || colors.green,
     tr, format: count => formatter().format(count), english: document.documentElement.dataset.uiLang === "de",
     categoryColor: record => {
       if (!record.themeLv) return colors.categoryNeutral;
@@ -938,7 +940,7 @@ const renderUnmapped = () => {
       ? `<section class="place-theme-chart"><h3>${trHtml("map.placeTopThemes")}</h3><ol>${topThemes.map((theme) => `<li><div><span>${escapeHtml(theme.label)}</span><strong>${formatter().format(theme.count)}</strong></div><i><b style="--theme-share:${(theme.count / largestThemeCount) * 100}%"></b></i></li>`).join("")}</ol></section>`
       : "",
     ids = filteredUnmappedLegends.map((properties) => properties.id).filter(Boolean),
-    href = ids.length ? `${base}teksti/?selection=${encodeURIComponent(encodeSelection(ids))}` : `${base}teksti/`;
+    href = ids.length ? selectionHref(`${base}teksti/`, ids) : `${base}teksti/`;
   panel.hidden = false;
   panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${trHtml("map.analyticalSummary")}</p><h2>${trHtml("map.unmappedTitle")}</h2><p class="map-panel-note unmapped-panel-note">${trHtml("map.unmappedExplanation")}</p><dl class="place-summary"><div><dt>${trHtml("map.legendCount")}</dt><dd>${formatter().format(filteredUnmappedLegends.length)}</dd></div><div><dt>${trHtml("map.placeThemeCount")}</dt><dd>${formatter().format(themes.size)}</dd></div><div><dt>${trHtml("map.narrators")}</dt><dd>${formatter().format(narrators.size)}</dd></div><div><dt>${trHtml("map.collectors")}</dt><dd>${formatter().format(collectors.size)}</dd></div></dl>${themeChart}<a class="button place-browser-button" href="${href}"><span>${trHtml("map.openLegendBrowser")}</span><i data-lucide="arrow-right"></i></a>`;
   (window as any).renderLucideIcons?.();
@@ -955,7 +957,7 @@ const renderAggregate = (title: string, features: any[], total = features.length
   values.forEach((value) => value.themeLv && themes.set(value.themeLv, (themes.get(value.themeLv) || 0) + 1));
   const dominantTheme = [...themes].sort((first, second) => second[1] - first[1])[0]?.[0] || tr("map.notAvailable"),
     ids = values.map((value) => value.id).filter(Boolean),
-    href = ids.length ? `${base}teksti/?selection=${encodeURIComponent(encodeSelection(ids))}` : `${base}teksti/`;
+    href = ids.length ? selectionHref(`${base}teksti/`, ids) : `${base}teksti/`;
   panel.hidden = false;
   panel.innerHTML = `<button class="map-panel-close" type="button" aria-label="${trHtml("map.close")}"><i data-lucide="x"></i></button><p class="map-panel-eyebrow">${escapeHtml(eyebrow)}</p><h2>${escapeHtml(title)}</h2><dl><div><dt>${trHtml("map.legendCount")}</dt><dd>${formatter().format(total)}</dd></div><div><dt>${trHtml("map.dominantTheme")}</dt><dd>${escapeHtml(dominantTheme)}</dd></div></dl><a class="button" href="${href}"><span>${trHtml("map.openTexts")}</span><i data-lucide="arrow-right"></i></a>`;
   (window as any).renderLucideIcons?.();
@@ -1249,7 +1251,7 @@ const applyNetworkFocus = (hoveredId: string | null) => {
   map.setPaintProperty("network-halo", "line-opacity", 0);
   map.setPaintProperty("network", "line-blur", 0);
 };
-const recordHref = (ids: string[]) => `${base}teksti/?selection=${encodeURIComponent(encodeSelection(ids))}`;
+const recordHref = (ids: string[], placeId = "") => selectionHref(`${base}teksti/${placeId ? `?place=${encodeURIComponent(placeId)}` : ""}`, ids);
 const networkKindLabel = (node: NetworkNode) => tr(`map.networkKind.${node.kind || "place"}`);
 const renderNetworkNodePanel = (id: string) => {
   const node = networkNodes.find((item) => item.id === id);

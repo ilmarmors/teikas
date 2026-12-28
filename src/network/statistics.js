@@ -1,4 +1,4 @@
-import {encodeSelection} from '../lib/selection.js';
+import {selectionHref} from '../lib/selection.js';
 export const UNKNOWN = '__unknown__';
 export function flattenTypes(types) {
  return types.flatMap(type => type.records.map(record => ({...record, typeId:type.id, code:type.code, typeLv:type.lv, typeDe:type.de, topic:type.topic})));
@@ -29,5 +29,5 @@ export function countsBy(records, field) {
 export function selectionLink(base, records) {
  // The explorer already supports explicit record selections. Preserve the exact
  // intersection, including unknown metadata and letter-suffixed ML types.
- return `${base}teksti/?selection=${encodeURIComponent(encodeSelection(records.map(record => record.id)))}`;
+ return selectionHref(`${base}teksti/`,records.map(record => record.id));
 }
