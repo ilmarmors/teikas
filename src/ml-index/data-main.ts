@@ -1,5 +1,6 @@
 import {createUrlHistory} from '../lib/url-history.js';
 import {placeSelection,readSelection} from '../lib/selection.js';
+import {findOrUnresolved} from '../lib/link-filter';
 import {createDashboard} from './dashboard';
 import type {types as collection, topics as topicData} from './data';
 type Type=typeof collection[number];
@@ -16,8 +17,8 @@ const dashboard=createDashboard({types,topics,base,lang,scopeChange:(topic,type)
 function read(){
  const params=new URLSearchParams(location.search),selection=readSelection(location);
  if(selection!==null)params.set('selection',selection);
- selectedType=types.find(type=>codeKey(type)===(params.get('type')||''));
- selectedTopic=topics.find(topic=>topic.id===(selectedType?.topic||params.get('topic')));
+ const chapter=params.get('type');selectedType=findOrUnresolved(types,chapter,type=>codeKey(type)===chapter);
+ const volume=selectedType?.topic||params.get('topic');selectedTopic=findOrUnresolved(topics,volume,topic=>topic.id===volume);
  dashboard.read(params);
 }
 function sync(push=false){

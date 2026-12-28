@@ -48,7 +48,6 @@ export function createDashboard(options: Options) {
    const value=rawValue && (field==='collector'||field==='narrator') ? formatPersonName(rawValue) : rawValue;
    if (!value) continue;
    if (field==='translation' && !['translated','original'].includes(value)) continue;
-   if (['county','collector','narrator'].includes(field) && value!==UNKNOWN && !all.some(row=>(row as any)[field]===value)) continue;
    filters[field]=value;
   }
   panelOpen=params.get('texts')==='1';

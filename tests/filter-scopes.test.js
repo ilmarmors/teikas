@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {filterTags,removeFilterTag} from '../src/lib/filter-tags.ts';
+import {nameForId} from '../src/lib/link-filter.ts';
 import {sectionTitle} from '../src/lib/section-scope.ts';
 import {readSelection,watchSelection} from '../src/lib/selection.js';
 
@@ -52,6 +53,12 @@ test('the map shows a section and a selection as tags and clears both with the o
  assert.match(clear,/clearScope\("selection", "section"\)/);assert.match(clear,/applyFilters\(\)/);
  assert.match(source,/active = selectedLegendIds!==null \|\| Boolean\(subsection\)/);assert.match(source,/selectedLegendIds = null/);assert.match(source,/subsection = "";/);
  assert.match(read('build/karte/index.html'),/data-map-scopes[^>]* hidden/);
+});
+test('the text browser keeps an ID that no longer exists as a filter, and unnamed people as the unknown option',()=>{
+ const records=[{collectorId:'collector-0001',collector:'A'},{collectorId:'collector-0499',collector:''}];
+ assert.deepEqual(['collector-0001','collector-0499','collector-9999'].map(id=>nameForId(records,'collector',id,'__unknown__')),['A','__unknown__','collector-9999']);
+ assert.match(texts,/selections\[type\]\.add\(nameForId\(data,type,id,unknownPerson\)\)/);assert.doesNotMatch(texts,/knownThemes|data\.some\(record=>record\.volume/);
+ assert.match(read('src/persons/browser.ts'),/choose\(theme,params\.get\('theme'\)\|\|''\);choose\(place,/);
 });
 test('the new tags have texts in every language',()=>{
  for(const lang of ['lv','de','en'])assert.ok(ui['map.sectionTag']?.[lang]?.includes('{value}'),lang);

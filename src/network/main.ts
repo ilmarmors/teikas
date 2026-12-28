@@ -1,5 +1,6 @@
 import {createUrlHistory} from '../lib/url-history.js';
 import {fragmentView,placeSelection,readSelection} from '../lib/selection.js';
+import {findOrUnresolved} from '../lib/link-filter';
 import {createDashboard} from './dashboard';
 import type {types as collection, topics as topicData} from './data';
 type Type=typeof collection[number];type Topic=typeof topicData[number];
@@ -11,7 +12,7 @@ let selectedTopic:Topic|undefined,selectedType:Type|undefined,currentRoute=locat
 const key=(type:Type)=>type.code.replace(/\s/g,'');
 const urlHistory=createUrlHistory(window,()=>{currentRoute=location.href;});
 const dashboard=createDashboard({types,topics,base,metadataLabels,lang,scopeChange:(topic,type)=>{selectedTopic=topic;selectedType=type;sync(true);render();},stateChange:(push=true)=>sync(push)});
-function read(){const params=new URLSearchParams(location.search);params.set('view',fragmentView(location.hash)==='overview'?'overview':'network');const selection=readSelection(location);if(selection!==null)params.set('selection',selection);selectedType=types.find(type=>key(type).toLowerCase()===(params.get('type')||'').replace(/\s/g,'').toLowerCase());selectedTopic=topics.find(topic=>topic.id===(selectedType?.topic||params.get('topic')));dashboard.read(params);}
+function read(){const params=new URLSearchParams(location.search);params.set('view',fragmentView(location.hash)==='overview'?'overview':'network');const selection=readSelection(location);if(selection!==null)params.set('selection',selection);const code=(params.get('type')||'').replace(/\s/g,'');selectedType=findOrUnresolved(types,code,type=>key(type).toLowerCase()===code.toLowerCase());const volume=selectedType?.topic||params.get('topic');selectedTopic=findOrUnresolved(topics,volume,topic=>topic.id===volume);dashboard.read(params);}
 function sync(push=false){const params=new URLSearchParams();dashboard.write(params);if(selectedTopic)params.set('topic',selectedTopic.id);if(selectedType)params.set('type',key(selectedType));const view=params.get('view')==='network'?'network':'overview';params.delete('view');const selection=params.get('selection');params.delete('selection');urlHistory[push?'push':'replace'](placeSelection(location.pathname+(params.size?'?'+params:'')+'#'+view,selection));}
 function render(){dashboard.render({topic:selectedTopic,type:selectedType});}
 function routeChanged(){if(location.href===currentRoute)return;urlHistory.cancel();currentRoute=location.href;read();render();}

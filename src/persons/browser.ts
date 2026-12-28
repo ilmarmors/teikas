@@ -43,12 +43,14 @@ function loadExcerpts(){
 async function refreshExcerpts(){await loadExcerpts();if(!excerptsLoaded)return;root.querySelectorAll<HTMLDetailsElement>('[data-detail][open]').forEach(details=>{details.querySelector('[data-detail-content]')!.innerHTML=detailsBody(peopleById.get(details.dataset.detail!)!);});}
 const peerLabel=(p:Profile,g:Group)=>g.unknown?(p.role==='narrator'?t().unknownCollector:t().unknownNarrator):g.label;
 function personHref(id:string){return `${base}personas/?person=${encodeURIComponent(id)}`;}
+// A theme or place from an old link that no longer exists stays selected and matches nobody.
+function choose(select:HTMLSelectElement,value:string){if(value&&![...select.options].some(option=>option.value===value))select.add(new Option(value,value));select.value=value;}
 function populateFilters(){
  const previousTheme=theme.value,previousPlace=place.value;
  theme.innerHTML=`<option value="">${esc(t().allThemes)}</option>`+[...themeNames.keys()].filter(Boolean).sort((a,b)=>themeLabel(a).localeCompare(themeLabel(b),language())).map(id=>`<option value="${esc(id)}">${esc(themeLabel(id))}</option>`).join('');
  const places=new Map(records.filter(r=>r.placeId).map(r=>[r.placeId,r.place]));
  place.innerHTML=`<option value="">${esc(t().allPlaces)}</option>`+[...places].sort((a,b)=>a[1].localeCompare(b[1],'lv')).map(([id,name])=>`<option value="${esc(id)}">${esc(name)}</option>`).join('');
- theme.value=previousTheme;place.value=previousPlace;
+ choose(theme,previousTheme);choose(place,previousPlace);
 }
 function syncPersonFilterMenus(){
  for(const [key,select,searchKey] of [['theme',theme,'map.searchThemes'],['place',place,'map.searchPlaces'],['gender',gender,'map.searchGenders']] as const){
@@ -225,4 +227,4 @@ root.addEventListener('click',async event=>{
   const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='teikas-personas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
 });
-window.addEventListener('ui-language-change',translate);populateFilters();theme.value=params.get('theme')||'';place.value=params.get('place')||'';translate();if(focusId)void refreshExcerpts();
+window.addEventListener('ui-language-change',translate);populateFilters();choose(theme,params.get('theme')||'');choose(place,params.get('place')||'');translate();if(focusId)void refreshExcerpts();

@@ -16,7 +16,7 @@ function tabUrl(target: string) {
       const source = (view === 'network' ? data.types : overview.types).find((type: any) => (view === 'network' ? type.code.replace(/\s/g, '') : type.id) === chapter);
       const destination = source && (target === 'network' ? data.types : overview.types).find((type: any) => type.records.some((record: any) => record.id === source.records[0]?.id));
       if (destination) params.set('type', target === 'network' ? destination.code.replace(/\s/g, '') : destination.id);
-      else params.delete('type');
+      else if (source) params.delete('type');
     }
     for (const field of ['county', 'collector', 'narrator']) {
       const value = params.get(field);

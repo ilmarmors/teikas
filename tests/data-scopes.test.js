@@ -36,6 +36,14 @@ for(const view of ['network','overview']){
    page.remove('section');assert.equal(page.count(),3586);assert.deepEqual(page.tags(),[]);assert.equal(page.url().searchParams.has('section'),false);
   }
  });
+ test(`${view}: a value that no longer exists gives no legends and a tag that names it`,async()=>{
+  for(const [query,tag] of [['?collector=Gone%20Person',['collector','Gone Person']],['?narrator=narrator-9999',['narrator','narrator-9999']],['?county=place-9999',['county','place-9999']],['?type=99.99',['type','99.99']],['?topic=99',['topic','99']]]){
+   const page=await open(view,query);assert.equal(page.count(),0,query);assert.deepEqual(page.tags(),[tag]);
+   if(view==='network')assert.ok(page.filters().includes(`value="${tag[1]}" selected`),query);
+   page.remove(tag[0]);assert.equal(page.count(),3586,query);assert.equal(page.url().search,'');
+  }
+  const known=await open(view,view==='network'?'?collector=collector-0001':'?collector=-ts');assert.equal(known.count(),3);
+ });
  test(`${view}: reset returns to the whole corpus, also from an empty selection`,async()=>{
   for(const [query,count] of [['?section=130101',15],['?selection=',0],['?section=130101&selection=130101001',1]]){
    const page=await open(view,query);assert.equal(page.count(),count,query);
