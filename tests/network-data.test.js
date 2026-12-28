@@ -2,6 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {flattenTypes,selectionLink,UNKNOWN} from '../src/network/statistics.js';
+import {selectionLink as overviewLink} from '../src/ml-index/statistics.js';
+import {decodeSelection} from '../src/lib/selection.js';
 import {buildRelationships,buildFreeNetwork,relationshipSelection,nodeConnectionSizes,nodeId} from '../src/network/network-data.js';
 const html=readFileSync(new URL('../build/dati/index.html',import.meta.url),'utf8');
 const payload=JSON.parse(html.match(/<script[^>]*id="ml-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
@@ -24,7 +26,22 @@ test('all categories and exact edge selections survive the port',()=>{
 test('node limit, source categories and explorer URLs preserve exact selection',()=>{
  const graph=buildRelationships(rows,'collector','typeId',12);assert.ok(graph.nodes.length<=24);assert.ok(graph.represented<rows.length);assert.equal(graph.represented,new Set(graph.edges.flatMap(e=>e.recordIds)).size);
  const graphAll=buildFreeNetwork(rows,['county','collector','narrator','typeId','topic','place']);assert.equal(graphAll.edges.reduce((sum,e)=>sum+e.recordIds.length,0),legends.length*15);
- const selection=rows.filter(r=>r.county==='place-0001');assert.equal(new URL(selectionLink('/teikas/',selection),'http://localhost').pathname,'/teikas/teksti/');assert.deepEqual(new URL(selectionLink('/teikas/',selection),'http://localhost').searchParams.get('selection').split(','),selection.map(r=>r.id));
+ const selection=rows.filter(r=>r.county==='place-0001');assert.equal(new URL(selectionLink('/teikas/',selection),'http://localhost').pathname,'/teikas/teksti/');assert.deepEqual(decodeSelection(new URL(selectionLink('/teikas/',selection),'http://localhost').searchParams.get('selection'),rows),selection.map(r=>r.id));
+});
+
+test('text links from the network use the compact selection codec',()=>{
+ for(const selection of [rows,rows.filter(r=>r.topic==='13'),rows.filter(r=>r.collector===rows.find(r=>r.collector).collector)]){
+  const link=selectionLink('/teikas/',selection);
+  assert.equal(link,overviewLink('/teikas/',selection));
+  assert.deepEqual(decodeSelection(new URL(link,'http://localhost').searchParams.get('selection'),rows).sort(),selection.map(r=>r.id).sort());
+ }
+ assert.ok(selectionLink('/teikas/',rows).length<8000);
+});
+test('no page script puts a raw ID list into a selection parameter',()=>{
+ for(const file of ['src/network/statistics.js','src/pages/teksti/index.astro','src/scripts/legend-exploration.ts','src/map/main.ts']){
+  const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  assert.deepEqual(source.match(/selection(?:=\$\{|['"]?\s*[:,])[^;}]{0,80}\.join\(/g),null,file);
+ }
 });
 
 test('single-category sizes use distinct connections to hidden metadata, not visible degree or duplicate records',()=>{
