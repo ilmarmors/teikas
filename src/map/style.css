@@ -722,6 +722,7 @@ body.map-fullscreen-active{overflow:hidden}
 
 .network-view-title{flex-wrap:wrap;max-width:min(840px,calc(100% - 2rem));pointer-events:auto}
 .network-title-label{display:flex;align-items:center;gap:.5rem}
+.map-scopes{padding:0 1.6rem .7rem 0}.map-scopes[hidden]{display:none}
 .network-active-filters{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem}
 .network-active-filters[hidden]{display:none}
 .network-filter-chip{position:static;max-width:260px;font-size:.7rem}

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {filterTags,removeFilterTag} from '../src/lib/filter-tags.ts';
+import {sectionTitle} from '../src/lib/section-scope.ts';
 import {readSelection,watchSelection} from '../src/lib/selection.js';
 
 const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8'),ui=JSON.parse(read('src/i18n/ui.json')),texts=read('src/pages/teksti/index.astro');
@@ -42,6 +43,17 @@ test('a search or filter on the persons page drops the single person, and each s
  assert.match(source,/focusId\?\[\['person',/);assert.match(source,/selectionOnly\?\[\['selection',/);
  assert.match(read('build/personas/index.html'),/data-person-scope[^>]* hidden/);
 });
+test('a subsection is named by its shared title, in German where there is one, and by its ID when unknown',()=>{
+ const records=JSON.parse(read('src/data/map-data.json')).legends.features.map(feature=>feature.properties);
+ assert.equal(sectionTitle(records,'130101','lv'),'Dievs rada pasauli');assert.equal(sectionTitle(records,'130101','de'),'Gott erschafft die Welt');assert.equal(sectionTitle(records,'999999','lv'),'999999');
+});
+test('the map shows a section and a selection as tags and clears both with the other filters',()=>{
+ const source=read('src/map/main.ts'),clear=source.slice(source.indexOf('filterClear.addEventListener("click"')).split('\n});')[0];
+ assert.match(clear,/clearScope\("selection", "section"\)/);assert.match(clear,/applyFilters\(\)/);
+ assert.match(source,/active = selectedLegendIds!==null \|\| Boolean\(subsection\)/);assert.match(source,/selectedLegendIds = null/);assert.match(source,/subsection = "";/);
+ assert.match(read('build/karte/index.html'),/data-map-scopes[^>]* hidden/);
+});
 test('the new tags have texts in every language',()=>{
+ for(const lang of ['lv','de','en'])assert.ok(ui['map.sectionTag']?.[lang]?.includes('{value}'),lang);
  for(const key of ['browser.selectionTag','browser.countTag','persons.selectionTag'])for(const lang of ['lv','de','en'])assert.ok(ui[key]?.[lang]?.includes('{count}'),`${key} ${lang}`);
 });

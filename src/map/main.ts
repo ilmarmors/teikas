@@ -1,7 +1,7 @@
 import { comparePersonNames } from '../lib/person-name-order.js';
 import { formatPersonName } from '../lib/person-names.js';
 import {legendFocusOpacity} from './legend-focus.js';
-import {sectionScope} from '../lib/section-scope';
+import {sectionScope,sectionTitle} from '../lib/section-scope';
 import {showPlatformTooltip,movePlatformTooltip,hidePlatformTooltip} from '../scripts/tooltips';
 import {readSelection,scopeRecordsToSelection,selectionHref,watchSelection} from '../lib/selection.js';
 import {createNetworkTrace} from './network-trace.js';
@@ -79,10 +79,10 @@ const dataset = JSON.parse(
   trHtml = (key: string, values: Record<string, string | number> = {}) => escapeHtml(tr(key, values)),
   formatter = () => new Intl.NumberFormat(document.documentElement.lang),
   params = new URLSearchParams(location.search);
-const subsection = sectionScope(params.get('section'));
+let subsection = sectionScope(params.get('section'));
 const mapSelection=readSelection(location);
-watchSelection(()=>location.reload());
-const selectedLegendIds=mapSelection!==null?new Set(scopeRecordsToSelection([...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends],mapSelection).map(record=>record.id)):null;
+const dropScope=watchSelection(()=>location.reload());
+let selectedLegendIds=mapSelection!==null?new Set(scopeRecordsToSelection([...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends],mapSelection).map(record=>record.id)):null;
 let legendContext = [...dataset.legends.features.map(feature=>feature.properties),...dataset.unmappedLegends].find(record=>record.id===params.get('legend'))?.id || '';
 const placeUncertaintyById = new Map(dataset.places.features.map(place => [place.properties.id, place.properties.geography?.mapUncertainty?.kind || 'none']));
 for (const feature of dataset.legends.features) (feature.properties as any).locationUncertain = ['area', 'ambiguous'].includes(placeUncertaintyById.get(feature.properties.placeId) || 'none') ? 1 : 0;
@@ -478,7 +478,7 @@ const updateCount = () => {
   countLabel.setAttribute("aria-label", tr("map.openVisibleSelection", { count: formatter().format(value) }));
 };
 const syncFilterInterface = () => {
-  let active = selectedLegendIds!==null || yearFromInput.value !== yearFromInput.min || yearToInput.value !== yearToInput.max || !includeUndated.checked || !includeUnknownPlace.checked || Object.values(personFilterExplicit).some(Boolean);
+  let active = selectedLegendIds!==null || Boolean(subsection) || yearFromInput.value !== yearFromInput.min || yearToInput.value !== yearToInput.max || !includeUndated.checked || !includeUnknownPlace.checked || Object.values(personFilterExplicit).some(Boolean);
   for (const key of filterKeys) {
     const count = selectedFilters[key].size;
     active ||= filterExplicit[key];
@@ -507,6 +507,14 @@ const syncFilterInterface = () => {
     chip.append(summary, list);
     activeFilterDisplay.append(chip);
   };
+  const scopes: [string, string][] = [];
+  if (selectedLegendIds) scopes.push(["selection", tr("browser.selectionTag", { count: formatter().format(selectedLegendIds.size) })]);
+  if (subsection) scopes.push(["section", tr("map.sectionTag", { value: sectionTitle(allLegendProperties, subsection, document.documentElement.dataset.uiLang || "lv") })]);
+  const scopeTags = page.querySelector<HTMLElement>("[data-map-scopes]")!;
+  scopeTags.hidden = !scopes.length;
+  scopeTags.innerHTML = scopes.map(([scope, text]) => `<button type="button" data-remove-scope="${scope}">${escapeHtml(text)} <i data-lucide="x" aria-hidden="true"></i></button>`).join("");
+  if (scopes.length) (window as any).renderLucideIcons?.();
+  for (const [, text] of scopes) addFilterChip("", [text], text);
   for (const key of filterKeys) {
     if (!filterExplicit[key]) continue;
     const label = filterPanel.querySelector<HTMLElement>(`[data-map-filter="${key}"] > summary > span`)!.textContent || key;
@@ -2532,7 +2540,19 @@ filterPanel.querySelectorAll<HTMLButtonElement>("[data-map-select-all], [data-ma
   filter.querySelectorAll<HTMLInputElement>('.multi-options input[type="checkbox"]').forEach((option) => option.checked = selectAll);
   applyFilters();
 }));
+const clearScope = (...names: string[]) => {
+  if (names.includes("selection")) selectedLegendIds = null;
+  if (names.includes("section")) subsection = "";
+  dropScope(...names);
+};
+page.querySelector<HTMLElement>("[data-map-scopes]")!.addEventListener("click", (event) => {
+  const button = (event.target as Element).closest<HTMLElement>("[data-remove-scope]");
+  if (!button) return;
+  clearScope(button.dataset.removeScope!);
+  applyFilters();
+});
 filterClear.addEventListener("click", () => {
+  clearScope("selection", "section");
   for (const key of filterKeys) selectedFilters[key].clear();
   filterKeys.forEach((key) => filterExplicit[key] = false);
   personFilterKeys.forEach((key) => personFilterExplicit[key] = false);

@@ -1484,6 +1484,11 @@
     "de": "Auswahl: {count} Sagen",
     "en": "Selection: {count} legends"
   },
+  "map.sectionTag": {
+    "lv": "Apakšnodaļa: {value}",
+    "de": "Unterkapitel: {value}",
+    "en": "Subsection: {value}"
+  },
   "map.filterSummary": {
     "lv": "Atlasītie filtri: {from}–{to}, aktīvas kategorijas: {filters}",
     "de": "Ausgewählte Filter: {from}–{to}, aktive Kategorien: {filters}",
