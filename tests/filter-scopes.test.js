@@ -36,6 +36,12 @@ test('the text browser uses the shared rules for selections, tags and unknown pl
  assert.match(texts,/filterTags\(selections\[type\]\)\.forEach/);assert.match(texts,/removeFilterTag\(explicitSelections,/);
  assert.match(texts,/if\(type==='place'\)includeUnknownPlace\.checked=selectAll/);
 });
+test('a search or filter on the persons page drops the single person, and each scope has a tag',()=>{
+ const source=read('src/persons/browser.ts');
+ assert.match(source,/function changed\(\)\{focusId='';page=1;render\(\);\}/);
+ assert.match(source,/focusId\?\[\['person',/);assert.match(source,/selectionOnly\?\[\['selection',/);
+ assert.match(read('build/personas/index.html'),/data-person-scope[^>]* hidden/);
+});
 test('the new tags have texts in every language',()=>{
- for(const key of ['browser.selectionTag','browser.countTag'])for(const lang of ['lv','de','en'])assert.ok(ui[key]?.[lang]?.includes('{count}'),`${key} ${lang}`);
+ for(const key of ['browser.selectionTag','browser.countTag','persons.selectionTag'])for(const lang of ['lv','de','en'])assert.ok(ui[key]?.[lang]?.includes('{count}'),`${key} ${lang}`);
 });

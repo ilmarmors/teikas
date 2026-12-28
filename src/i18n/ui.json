@@ -2854,6 +2854,11 @@
     "de": "Auswahllink kopieren",
     "en": "Copy selection link"
   },
+  "persons.selectionTag": {
+    "lv": "Personu atlase ({count})",
+    "de": "Personenauswahl ({count})",
+    "en": "Selected people ({count})"
+  },
   "persons.export": {
     "lv": "Lejupielādēt CSV",
     "de": "CSV herunterladen",

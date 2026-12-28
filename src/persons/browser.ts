@@ -153,6 +153,9 @@ function render(){
  direction.querySelector<HTMLElement>('[data-lucide]')!.dataset.lucide=descending?'arrow-down':'arrow-up';
  const sortSummary=el('[data-person-sort-menu] summary');if(sort.value==='random')sortSummary.dataset.tooltip=t().randomHint;else delete sortSummary.dataset.tooltip;
  root.querySelectorAll<HTMLElement>('[data-person-sort]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.personSort===criterion)));
+ const scopes=[...(focusId?[['person',peopleById.has(focusId)?`${label(peopleById.get(focusId)!)}: ${peopleById.get(focusId)!.name}`:focusId]]:[]),...(selectionOnly?[['selection',t().selectionTag.replace('{count}',selection.size.toLocaleString(language()))]]:[])];
+ el('[data-person-scope]').hidden=!scopes.length;
+ el('[data-person-scope]').innerHTML=scopes.map(([scope,text])=>`<button type="button" data-remove-scope="${scope}">${esc(text)} <i data-lucide="x" aria-hidden="true"></i></button>`).join('');
  syncUrl();
  syncPersonFilterMenus();
  window.dispatchEvent(new Event('lucide-refresh'));
@@ -163,7 +166,8 @@ function translate(){
  query.placeholder=t().searchPersonOrPlace+'…';document.title=`${t().title} – Teikas`;populateFilters();render();
 }
 function clear(){root.querySelectorAll<HTMLInputElement>('[data-person-filter-search]').forEach(input=>input.value='');query.value='';role='';theme.value='';place.value='';gender.value='';minimum.value='1';savedOnly.checked=false;focusId='';selection.clear();selectionOnly=false;page=1;expanded.clear();render();}
-function changed(){page=1;render();}
+// A search or filter looks through everyone again: combined with a single person it could only match that person.
+function changed(){focusId='';page=1;render();}
 query.addEventListener('input',changed);[theme,place,gender,minimum,savedOnly].forEach(input=>input.addEventListener('change',changed));
 root.querySelectorAll<HTMLInputElement>('[data-person-filter-search]').forEach(input=>input.addEventListener('input',syncPersonFilterMenus));
 minimum.addEventListener('input',syncMinimum);
@@ -209,6 +213,7 @@ root.addEventListener('click',async event=>{
  if(target.hasAttribute('data-role')){role=target.dataset.role!;changed();}
  if(target.hasAttribute('data-view')){view=target.dataset.view!;render();}
  if(target.hasAttribute('data-reset'))clear();
+ if(target.dataset.removeScope){if(target.dataset.removeScope==='person')focusId='';else{selection.clear();selectionOnly=false;}page=1;render();query.focus({preventScroll:true});}
  if(target.hasAttribute('data-page')){page=Number(target.dataset.page);render();el('[data-result-status]').scrollIntoView({block:'start'});root.querySelector<HTMLInputElement>('[data-person-page-current]')?.focus({preventScroll:true});}
  if(target.hasAttribute('data-open-person')){event.preventDefault();const id=target.dataset.openPerson!,details=root.querySelector<HTMLDetailsElement>(`[data-detail="${id}"]`)!;details.open=!details.open;}
  if(target.hasAttribute('data-save')){const id=target.dataset.save!,previous=new Set(saved);saved.has(id)?saved.delete(id):saved.add(id);try{localStorage.setItem('teikas-person-saved',JSON.stringify([...saved]));page=1;render();root.querySelector<HTMLElement>(`[data-save="${id}"]`)?.focus({preventScroll:true});}catch{saved=previous;el('[data-feedback]').textContent=t().storageFailed;}}
