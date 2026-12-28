@@ -66,3 +66,16 @@ Follow `docs/STYLE_GUIDE.md`. In short: use the existing colour tokens, support 
 - Keep diffs small. The code is densely formatted; do not reformat lines you are not changing.
 - Add or update a test in `tests/` when behaviour changes. Prefer testing behaviour over matching source text.
 - Check interface changes in a browser in all three languages, both themes and at a narrow width.
+
+## Commit messages
+
+- **Subject:** `<type>(<scope>): <imperative summary>`, at most 72 characters, without finding IDs. Types: `feat`, `fix`, `perf`, `refactor`, `test`, `docs`, `build`, `chore`. The scope is the area changed, such as `map`, `network`, `overview`, `texts`, `persons`, `selection`, `i18n`, `feedback`, `data`, `pages`, `styles`, `deps` or `agents`; omit it for a change that spans most of them.
+- **Body:** a blank line, then one `- ` bullet per change saying what changed and why, wrapped at 72 columns, without finding IDs.
+- **Audit fixes:** end the message with these trailers as the last paragraph:
+
+  ```
+  Audit-Run: 20261228-160243-264fa3e
+  Audit-Findings: U10-F01, U03-F10
+  ```
+
+  `Audit-Run` is the folder name in `.review/runs/`. `Audit-Findings` lists only the findings this commit fixes. IDs restart in every run, so an ID without its run cannot be traced. If the run folder has an `IMPLEMENTATION-PLAN.md`, add a line between the two: `Audit-Batch: <batch> in <run>/IMPLEMENTATION-PLAN.md`.
