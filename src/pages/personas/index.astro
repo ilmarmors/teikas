@@ -4,6 +4,7 @@ import {browsePersons,browseRecords} from '../../lib/data';
 import {buildProfiles} from '../../persons/model.js';
 import '../../styles/persons.css';
 import {personAuthorityLinks} from '../../lib/garamantas';
+import {embedJson} from '../../lib/embed-json.js';
 const base=import.meta.env.BASE_URL;
 const profiles=buildProfiles(browsePersons,browseRecords).map((profile:{id:string;ids:string[]})=>({...profile,authorityLinks:personAuthorityLinks(profile.id)}));
 const records=browseRecords.map(({id,chapterLv,chapterDe,placeId,place})=>({id,chapterLv,chapterDe,placeId,place}));
@@ -47,6 +48,6 @@ const sortOptions=[['random','randomOrder'],['name','byName'],['name-desc','byNa
    </div>
   </section>
  </div>
- <script type="application/json" id="people-data" is:inline set:html={JSON.stringify({base,profiles,records}).replace(/</g,'\\u003c')} />
+ <script type="application/json" id="people-data" is:inline set:html={embedJson({base,profiles,records})} />
  <script>import '../../persons/browser';</script>
 </BaseLayout>

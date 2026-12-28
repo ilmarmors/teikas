@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { mapData } from "../../map/data";
+import { embedJson } from "../../lib/embed-json.js";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "../../map/style.css";
 import "../../styles/exploration.css";
@@ -211,7 +212,7 @@ const mapUndatedPercent = Math.round((mapUndatedCount / (legendProperties.length
       type="application/json"
       id="corpus-map-data"
       is:inline
-      set:html={JSON.stringify(mapData).replace(/</g, "\u003c")}
+      set:html={embedJson(mapData)}
     />
   </article>
   <script>

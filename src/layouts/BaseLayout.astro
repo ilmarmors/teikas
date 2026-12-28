@@ -13,6 +13,7 @@ import '../styles/mobile.css';
 import uiTranslations from '../i18n/ui.json';
 import Feedback from '../components/Feedback.astro';
 import {canonicalUrl, pageMetadata} from '../lib/seo.js';
+import {embedJson} from '../lib/embed-json.js';
 const defaults = pageMetadata(Astro.url.pathname);
 const { title = defaults.title, description = defaults.description, active = '', structuredData = null, noindex = false } = Astro.props;
 const canonical = canonicalUrl(Astro.url.pathname);
@@ -50,10 +51,10 @@ const base = import.meta.env.BASE_URL;
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content="lv_LV" />
     <meta name="twitter:card" content="summary" />
-    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g,'\\u003c')} />
+    <script type="application/ld+json" is:inline set:html={embedJson(schema)} />
   </head>
   <body>
-    <script type="application/json" id="ui-translations" is:inline set:html={JSON.stringify(uiTranslations).replace(/</g,'\u003c')} />
+    <script type="application/json" id="ui-translations" is:inline set:html={embedJson(uiTranslations)} />
     <a class="skip-link" href="#saturs">Pāriet uz saturu</a>
     <header class="site-header">
       {active === 'home' ? <span class="wordmark-placeholder" aria-hidden="true"></span> : <a class="wordmark" href={base} aria-label="Teikas – sākumlapa">Teikas</a>}

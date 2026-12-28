@@ -2,8 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {types,topics,metadataLabels} from '../../network/data';
 import {types as overviewTypes, topics as overviewTopics} from '../../ml-index/data';
+import {embedJson} from '../../lib/embed-json.js';
 const base=import.meta.env.BASE_URL;
-const payload=JSON.stringify({types,topics,metadataLabels,base}).replace(/</g,'\\u003c');
 ---
 <BaseLayout title="Dati" active="data" description="Teiku krājuma pārskats un saistību tīkls: personas, vietas, tēmas un sējumi.">
   <div class="ml-page ml-data-page shell" data-i18n-skip>
@@ -16,8 +16,8 @@ const payload=JSON.stringify({types,topics,metadataLabels,base}).replace(/</g,'\
     <div class="data-help-footer"><a class="context-help" href={`${base}par-projektu/#tikls`} target="_blank" rel="noopener"><i data-lucide="info"></i><span data-network-guide>Palīdzība tīkla izpētei</span></a></div>
     <noscript><p>Tīkla izpētei nepieciešams JavaScript.</p></noscript>
   </div>
-  <script type="application/json" id="ml-data" is:inline set:html={payload}/>
-  <script type="application/json" id="overview-data" is:inline set:html={JSON.stringify({types:overviewTypes,topics:overviewTopics,base}).replace(/</g,'\\u003c')}/>
+  <script type="application/json" id="ml-data" is:inline set:html={embedJson({types,topics,metadataLabels,base})}/>
+  <script type="application/json" id="overview-data" is:inline set:html={embedJson({types:overviewTypes,topics:overviewTopics,base})}/>
   <script>
     import '../../scripts/data-page';
     const updateHeading=()=>{const lang=document.documentElement.dataset.uiLang;document.querySelector('[data-network-page-title]')!.textContent=lang==='de'?'Daten':lang==='en'?'Data':'Dati'};
