@@ -1,4 +1,3 @@
-import {sectionScope} from '../lib/section-scope';
 import {createUrlHistory} from '../lib/url-history.js';
 import {placeSelection,readSelection} from '../lib/selection.js';
 import {createDashboard} from './dashboard';
@@ -6,7 +5,6 @@ import type {types as collection, topics as topicData} from './data';
 type Type=typeof collection[number];
 type Topic=typeof topicData[number];
 const payload=JSON.parse((document.getElementById('overview-data') || document.getElementById('ml-data'))!.textContent!) as {types:Type[];topics:Topic[];base:string};
-const subsection = sectionScope(new URLSearchParams(location.search).get('section'));
 const {topics,base} = payload;
 const types = payload.types;
 const lang=()=> (document.documentElement.dataset.uiLang||'lv') as 'lv'|'de'|'en';
@@ -14,7 +12,7 @@ let selectedTopic:Topic|undefined;
 let selectedType:Type|undefined;
 const codeKey=(type:Type)=>type.id;
 const urlHistory=createUrlHistory();
-const dashboard=createDashboard({section:subsection,types,topics,base,lang,scopeChange:(topic,type)=>{selectedTopic=topic;selectedType=type;sync(true);render();},stateChange:()=>sync(true)});
+const dashboard=createDashboard({types,topics,base,lang,scopeChange:(topic,type)=>{selectedTopic=topic;selectedType=type;sync(true);render();},stateChange:()=>sync(true)});
 function read(){
  const params=new URLSearchParams(location.search),selection=readSelection(location);
  if(selection!==null)params.set('selection',selection);
@@ -24,7 +22,6 @@ function read(){
 }
 function sync(push=false){
  const params=new URLSearchParams();
- if(subsection)params.set('section',subsection);
  dashboard.write(params);
  if(selectedTopic)params.set('topic',selectedTopic.id);
  if(selectedType)params.set('type',codeKey(selectedType));

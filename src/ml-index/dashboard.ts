@@ -2,7 +2,7 @@ import { comparePersonNames } from '../lib/person-name-order.js';
 import { formatPersonName } from '../lib/person-names.js';
 import {registerPopover,dismissOtherPopovers} from '../scripts/popovers';
 import {scopeRecordsToSelection} from '../lib/selection.js';
-import {scopeRecordsToSection} from '../lib/section-scope';
+import {scopeRecordsToSection,sectionScope,sectionTitle} from '../lib/section-scope';
 import {hidePlatformTooltip as hideTooltip} from '../scripts/tooltips';
 import {dashboardCopy} from './dashboard-copy';
 import {treemap} from './treemap.js';
@@ -15,7 +15,7 @@ type Filter = 'county' | 'collector' | 'narrator' | 'translation';
 type Filters = Partial<Record<Filter,string>>;
 type Row = Type['records'][number] & {typeId:string;code:string;typeLv:string;typeDe:string;topic:string};
 type Scope = {topic?:Topic;type?:Type};
-type Options = {section?:string;types:Type[];topics:Topic[];base:string;lang:()=> 'lv'|'de'|'en';scopeChange:(topic?:Topic,type?:Type)=>void;stateChange:()=>void};
+type Options = {types:Type[];topics:Topic[];base:string;lang:()=> 'lv'|'de'|'en';scopeChange:(topic?:Topic,type?:Type)=>void;stateChange:()=>void};
 export function createDashboard(options: Options) {
  const {types,topics,base,lang} = options;
  const all = flattenTypes(types) as Row[];
@@ -34,11 +34,12 @@ export function createDashboard(options: Options) {
  let typeQuery = '';
  const expandedLists=new Set<string>();
  let textMode = localStorage.getItem('teikas-content-mode') || 'parallel';
- let recordSelection:string|null=null;
- const cohort = (skip='') => selectRecords(scopeRecordsToSection(scopeRecordsToSelection(all,recordSelection),options.section || ''),{topic:scope.topic?.id,type:scope.type?.id},filters,skip) as Row[];
+ let recordSelection:string|null=null,section='';
+ const cohort = (skip='') => selectRecords(scopeRecordsToSection(scopeRecordsToSelection(all,recordSelection),section),{topic:scope.topic?.id,type:scope.type?.id},filters,skip) as Row[];
  const countUnique = (rows:Row[],field:'county'|'collector'|'narrator'|'typeId') => new Set(rows.map(row=>row[field]).filter(Boolean)).size;
  function read(params:URLSearchParams) {
   recordSelection=params.get('selection');
+  section=sectionScope(params.get('section'));
   filters = {};
   sorts = {};
   for(const field of sortFields){const value=params.get(`sort_${field}`);if(value&&['count-desc','count-asc','name',...(field==='type'?['code']:[])].includes(value))sorts[field]=value as Sort;}
@@ -54,6 +55,7 @@ export function createDashboard(options: Options) {
   typeQuery=''; previewSize=12;
  }
  function write(params:URLSearchParams) {
+  if(section)params.set('section',section);
   if(recordSelection!==null)params.set('selection',recordSelection);
   for (const [field,value] of Object.entries(filters)) if(value)params.set(field,value);
   if(panelOpen)params.set('texts','1');
@@ -149,6 +151,8 @@ export function createDashboard(options: Options) {
   const choices:Array<{field:string;value:string;label:string}>=[];
   if(scope.topic)choices.push({field:'topic',value:scope.topic.id,label:scope.topic[lang()]});
   if(scope.type)choices.push({field:'type',value:key(scope.type),label:name(scope.type)});
+  if(section)choices.push({field:'section',value:section,label:`${tr('sectionTag')}: ${sectionTitle(all,section,lang())}`});
+  if(recordSelection!==null)choices.push({field:'selection',value:'',label:`${tr('selectionTag')} (${scopeRecordsToSelection(all,recordSelection).length.toLocaleString(lang())})`});
   for(const [field,value] of Object.entries(filters))choices.push({field,value:value!,label:label(field as Filter,value!)});
   return `<div class="ml-dashboard-filters" aria-label="${tr('active')}">${choices.length?choices.map(choice=>`<button type="button" data-remove-filter="${choice.field}" aria-label="${esc(tr('remove')+': '+choice.label)}">${esc(choice.label)}<i data-lucide="x"></i></button>`).join(''):''}${choices.length?`<button type="button" data-reset-stats class="ml-reset">${tr('reset')}<i data-lucide="rotate-ccw"></i></button>`:''}</div>`;
  }
@@ -197,7 +201,10 @@ export function createDashboard(options: Options) {
   
   if(field==='topic'){options.scopeChange(undefined,undefined);return;}
   if(field==='type'){options.scopeChange(scope.topic,undefined);return;}
-  delete filters[field as Filter];update();
+  if(field==='section')section='';
+  else if(field==='selection')recordSelection=null;
+  else delete filters[field as Filter];
+  update();
  }
  function closeSortMenus() {
   root.querySelectorAll<HTMLElement>('.ml-sort-menu').forEach(menu=>menu.hidden=true);
@@ -238,7 +245,7 @@ export function createDashboard(options: Options) {
   if(button.dataset.sortOption){const field=button.dataset.sortOption;sorts[field]=button.dataset.sortValue as Sort;render();options.stateChange();root.querySelector<HTMLElement>(`[data-sort="${field}"]`)?.focus({preventScroll:true});return;}
   if(button.dataset.facet){const field=button.dataset.facet,value=button.dataset.value!;toggle(field,value);root.querySelector<HTMLElement>(`[data-facet="${CSS.escape(field)}"][data-value="${CSS.escape(value)}"]`)?.focus({preventScroll:true});return;}
   if(button.dataset.removeFilter){remove(button.dataset.removeFilter);return;}
-  if(button.hasAttribute('data-reset-stats')){filters={};typeQuery='';options.scopeChange(undefined,undefined);return;}
+  if(button.hasAttribute('data-reset-stats')){filters={};typeQuery='';section='';recordSelection=null;options.scopeChange(undefined,undefined);return;}
   if(button.hasAttribute('data-toggle-texts')||button.hasAttribute('data-close-texts')){
    const closing=panelOpen;panelOpen=!closing;render();options.stateChange();
    const target=closing?root.querySelector<HTMLElement>('[data-toggle-texts]'):root.querySelector<HTMLElement>('[data-close-texts]');target?.focus({preventScroll:true});return;
