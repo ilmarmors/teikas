@@ -8,7 +8,7 @@ const html=readFileSync(new URL('../build/dati/index.html',import.meta.url),'utf
 const stubNetwork='data:text/javascript,export const createNetwork=()=>new Proxy({suppressClick:false,presentation:false,attach(){},read(){},write(){},render(rows,filters){globalThis.shown={count:rows.length,filters};return "";},handleClick:()=>false,selectedRows:rows=>rows},{get:(target,key)=>key in target?target[key]:()=>""});';
 registerHooks({resolve:(specifier,context,next)=>specifier==='./network'&&context.parentURL.endsWith('/network/dashboard.ts')?{url:stubNetwork,shortCircuit:true}:specifier.startsWith('.')&&context.parentURL&&existsSync(new URL(specifier+'.ts',context.parentURL))?next(specifier+'.ts',context):next(specifier,context)});
 let run=0;
-async function open(view,query,lang='lv'){
+async function open(view,query,lang='lv',storage={getItem:()=>null,setItem(){}}){
  const listeners={},root={};let href=new URL(`/teikas/dati/${query}#${view}`,'https://example.org').href,tags='';
  const nothing=new Proxy(function(){},{get:(_,key)=>key===Symbol.toPrimitive?()=>'':key==='querySelectorAll'?()=>[]:nothing,set:()=>true,apply:()=>nothing});
  Object.assign(root,{closest:()=>root,querySelectorAll:()=>[],addEventListener:(type,fn)=>(listeners[type]??=[]).push(fn),
@@ -17,7 +17,8 @@ async function open(view,query,lang='lv'){
   getElementById:id=>id==='ml-data'||id==='overview-data'?{textContent:payload(id)}:id==='ml-dashboard-content'?root:null};
  const history={pushState:(_,__,url)=>href=new URL(url,href).href,replaceState:(_,__,url)=>href=new URL(url,href).href};
  const window={get location(){return {href};},history,addEventListener(){},dispatchEvent(){},setTimeout:()=>0,clearTimeout(){}};
- Object.assign(globalThis,{window,document,history,matchMedia:()=>({matches:false,addEventListener(){}}),localStorage:{getItem:()=>null,setItem(){}},CSS:{escape:value=>value}});
+ Object.assign(globalThis,{window,document,history,matchMedia:()=>({matches:false,addEventListener(){}}),CSS:{escape:value=>value}});
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){if(!storage)throw new DOMException('blocked','SecurityError');return storage;}});
  Object.defineProperty(globalThis,'location',{configurable:true,get:()=>new URL(href)});
  await import(`../src/${view==='network'?'network/main':'ml-index/data-main'}.ts?${run++}`);
  const click=button=>listeners.click.forEach(fn=>fn({target:{closest:selector=>selector.startsWith('button')?{dataset:{},hasAttribute:name=>name in (button.attributes??{}),...button}:null}}));
@@ -44,6 +45,7 @@ for(const view of ['network','overview']){
   }
   const known=await open(view,view==='network'?'?collector=collector-0001':'?collector=-ts');assert.equal(known.count(),3);
  });
+ test(`${view}: opens when browser storage is blocked`,async()=>{const page=await open(view,'?section=130101','lv',null);assert.equal(page.count(),15);});
  test(`${view}: reset returns to the whole corpus, also from an empty selection`,async()=>{
   for(const [query,count] of [['?section=130101',15],['?selection=',0],['?section=130101&selection=130101001',1]]){
    const page=await open(view,query);assert.equal(page.count(),count,query);

@@ -1,6 +1,7 @@
 import { comparePersonNames } from '../lib/person-name-order.js';
 import {registerPopover,dismissOtherPopovers} from '../scripts/popovers';
 import {placeSelection,scopeRecordsToSelection} from '../lib/selection.js';
+import {readStoredTextMode} from '../lib/storage.js';
 import {scopeRecordsToSection,sectionScope,sectionTitle} from '../lib/section-scope';
 import { enhanceSelects } from './select-menu';
 import {createNetwork} from './network';
@@ -38,7 +39,7 @@ export function createDashboard(options: Options) {
  let panelOpen = false;
  let previewSize = 12;
  let typeQuery = '';
- let textMode = localStorage.getItem('teikas-network-content-mode') || 'parallel';
+ let textMode:string = readStoredTextMode('teikas-network-content-mode');
  let recordSelection:string|null=null,section='';
  const cohort = (skip='') => selectRecords(scopeRecordsToSection(scopeRecordsToSelection(all,recordSelection),section),{topic:scope.topic?.id,type:scope.type?.id},filters,skip) as Row[];
  const countUnique = (rows:Row[],field:'county'|'collector'|'narrator'|'typeId') => new Set(rows.map(row=>row[field]).filter(Boolean)).size;

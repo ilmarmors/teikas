@@ -69,4 +69,10 @@ async function start() {
     await import('../ml-index/data-main');
   }
 }
-void start();
+// Without this the page would stay empty when a file does not arrive or a view fails.
+start().catch(error => {
+  console.error(error);
+  const root = document.getElementById('ml-dashboard-content')!;
+  const show = () => { const message = document.createElement('p'); message.className = 'empty'; message.setAttribute('role', 'alert'); message.textContent = (window as any).teikasT?.('adminStats.unavailable') || 'Neizdevās ielādēt datus. Mēģini vēlreiz.'; root.replaceChildren(message); };
+  show(); window.addEventListener('ui-language-change', show);
+});

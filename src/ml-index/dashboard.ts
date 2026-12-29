@@ -2,6 +2,7 @@ import { comparePersonNames } from '../lib/person-name-order.js';
 import { formatPersonName } from '../lib/person-names.js';
 import {registerPopover,dismissOtherPopovers} from '../scripts/popovers';
 import {scopeRecordsToSelection} from '../lib/selection.js';
+import {readStoredTextMode} from '../lib/storage.js';
 import {scopeRecordsToSection,sectionScope,sectionTitle} from '../lib/section-scope';
 import {hidePlatformTooltip as hideTooltip} from '../scripts/tooltips';
 import {dashboardCopy} from './dashboard-copy';
@@ -33,7 +34,7 @@ export function createDashboard(options: Options) {
  let previewSize = 12;
  let typeQuery = '';
  const expandedLists=new Set<string>();
- let textMode = localStorage.getItem('teikas-content-mode') || 'parallel';
+ let textMode:string = readStoredTextMode('teikas-content-mode');
  let recordSelection:string|null=null,section='';
  const cohort = (skip='') => selectRecords(scopeRecordsToSection(scopeRecordsToSelection(all,recordSelection),section),{topic:scope.topic?.id,type:scope.type?.id},filters,skip) as Row[];
  const countUnique = (rows:Row[],field:'county'|'collector'|'narrator'|'typeId') => new Set(rows.map(row=>row[field]).filter(Boolean)).size;

@@ -57,6 +57,7 @@ const actions = (theme: (typeof themes)[number], section?: string) => [
   </section>
   <script>
     import ui from '../../i18n/ui.json';
+    import {writeStored} from '../../lib/storage.js';
     const list = document.querySelector<HTMLElement>('[data-theme-list]')!;
     const chapters = [...list.querySelectorAll<HTMLDetailsElement>('[data-theme-id]')];
     const search = document.querySelector<HTMLInputElement>('[data-theme-search]')!;
@@ -90,7 +91,7 @@ const actions = (theme: (typeof themes)[number], section?: string) => [
       element.append(value.slice(0,index), mark, value.slice(index + term.length));
     }
     function save() {
-      sessionStorage.setItem(storageKey, JSON.stringify({open:[...opened], q:search.value, sort:sort.value, scroll:window.scrollY}));
+      writeStored(storageKey, JSON.stringify({open:[...opened], q:search.value, sort:sort.value, scroll:window.scrollY}), 'sessionStorage');
       const url = new URL(location.href);
       search.value ? url.searchParams.set('q',search.value) : url.searchParams.delete('q');
       url.searchParams.set('open',[...opened].join(','));
