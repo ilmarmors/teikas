@@ -60,3 +60,9 @@ test('arrow keys do not close the filter menus of the persons page',()=>{
  const source=readFileSync(new URL('../src/persons/browser.ts',import.meta.url),'utf8'),handler=source.slice(source.indexOf("key=choice.dataset.personFilterChoice"));
  assert.match(handler.slice(0,700),/if\(browsing\)[^;]*:checked[^;]*focus\(\);\s*else closeFilterMenu\(menu\);/);
 });
+test('result cards keep a focus outline and phones keep the sort menu',()=>{
+ const folder=new URL('../build/_astro/',import.meta.url),css=readdirSync(folder).filter(name=>/\.(css|js)$/.test(name)).map(name=>readFileSync(new URL(name,folder),'utf8')).join('\n');
+ assert.match(css,/\.result-card:focus-visible\{outline:2px solid var\(--blue\)!important/);assert.doesNotMatch(css,/\.browser-toolbar \.view-tools\{display:none\}/);
+ assert.match(css,/data-overview-tabs a\[aria-current=page\]\{[^}]*--link-hover-color:var\(--paper\)/);
+ for(const page of ['teksti','teikas'])assert.match(readFileSync(new URL(`../src/pages/${page}/index.astro`,import.meta.url),'utf8'),/cardSortWrap\.hidden=view!=='grid'&&!noColumnHeads\.matches/);
+});
