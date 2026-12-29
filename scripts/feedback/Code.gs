@@ -13,7 +13,7 @@ function doPost(e) {
     if (!match || !/^(https:\/\/(dhc\.lu\.lv|ul-dhc\.github\.io)|http:\/\/(127\.0\.0\.1|localhost):\d+)$/.test(match[1]) || !match[2].startsWith('/teikas/')) throw new Error('Invalid page');
     origin = match[1];
     const description = String(p.description || '').trim();
-    if (p.website || !FEEDBACK_TYPES.includes(p.kind) || description.length < 5 || description.length > 5000 || String(p.pageUrl).length > 20000 || !/^[a-f0-9-]{36}$/i.test(result.requestId)) throw new Error('Invalid submission');
+    if (p.website || !FEEDBACK_TYPES.includes(p.kind) || description.length < 5 || description.length > 5000 || !/^[a-f0-9-]{36}$/i.test(result.requestId)) throw new Error('Invalid submission');
     const lock = LockService.getScriptLock();
     lock.waitLock(10000);
     try {
@@ -30,7 +30,8 @@ function doPost(e) {
         const labels = {error:'Kļūda', suggestion:'Ieteikums', data:'Datu precizējums'};
         // User text is stored as literal text, never as a spreadsheet formula.
         const literal = value => /^[=+@\-\t\r]/.test(value) ? "'" + value : value;
-        sheet.appendRow([new Date(), labels[p.kind], literal(description), literal(String(p.pageUrl)), 'Jauns', result.requestId]);
+        // A cell holds at most 50,000 characters. Cut a long address rather than lose the report.
+        sheet.appendRow([new Date(), labels[p.kind], literal(description), literal(String(p.pageUrl).slice(0, 20000)), 'Jauns', result.requestId]);
       }
       result.ok = true;
     } finally { lock.releaseLock(); }

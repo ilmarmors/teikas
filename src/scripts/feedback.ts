@@ -1,4 +1,4 @@
-export {};
+import {reportAddress} from '../lib/report-address.js';
 const dialog=document.querySelector<HTMLDialogElement>('#feedback-dialog')!;
 const form=dialog.querySelector<HTMLFormElement>('form')!;
 const trigger=document.querySelector<HTMLButtonElement>('[data-feedback-open]')!;
@@ -24,7 +24,7 @@ function translate(){
 }
 document.querySelectorAll<HTMLButtonElement>('[data-feedback-open],[data-feedback-launch]').forEach(button=>button.addEventListener('click',()=>{
  openedFrom=button;
- if(!pending){page.value=location.href;message='';}
+ if(!pending){page.value=reportAddress(location.href);message='';}
  translate();dialog.showModal();
 }));
 dialog.querySelectorAll('[data-feedback-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
