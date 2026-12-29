@@ -10,6 +10,7 @@ import { createElement, Maximize, Minimize, MapPin } from "lucide";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-csp-worker.js?worker&url";
 maplibregl.setWorkerUrl(workerUrl);
 import { buildMetadataNetwork, strongestConnectionIds, indexNetworkEdges, networkRenderCollection, visibleNetworkEdges } from "./networks.js";
+import { filterParams } from "./filter-url.js";
 import { installUncertaintyStrokes } from "./uncertainty";
 import { escapeHtml, placeProfileMarkup, placeProfileSelection, pointCoordinateKey } from "./place-profile";
 import type { LegendProperties, MapDataset, PlaceProperties, NetworkEdge, NetworkNode } from "./types";
@@ -102,11 +103,11 @@ const filterKeys = ["theme", "narrator", "collector", "place", "volume", "transl
 const unknownPersonValue = "__unknown__", personFilterKeys = ["narrator", "collector"] as const,
   unknownPersonKey = { narrator: "map.unknownNarrators", collector: "map.unknownCollectors" } as const,
   personFilterExplicit: Record<(typeof personFilterKeys)[number], boolean> = {
-    narrator: params.has("narrator") || params.get("narratorMode") === "selection" || params.get("onlyUnknownNarrators") === "1" || params.get("unknownNarrators") === "0",
-    collector: params.has("collector") || params.get("collectorMode") === "selection" || params.get("onlyUnknownCollectors") === "1" || params.get("unknownCollectors") === "0",
+    narrator: params.has("narrator") || params.has("narratorMode") || params.get("onlyUnknownNarrators") === "1" || params.get("unknownNarrators") === "0",
+    collector: params.has("collector") || params.has("collectorMode") || params.get("onlyUnknownCollectors") === "1" || params.get("unknownCollectors") === "0",
   },
   filterOptionValues = {} as Record<(typeof filterKeys)[number], string[]>;
-const filterExplicit = Object.fromEntries(filterKeys.map((key) => [key, params.has(key) || params.get(`${key}Mode`) === "selection"])) as Record<(typeof filterKeys)[number], boolean>;
+const filterExplicit = Object.fromEntries(filterKeys.map((key) => [key, params.has(key) || params.has(`${key}Mode`)])) as Record<(typeof filterKeys)[number], boolean>;
 personFilterKeys.forEach((key) => filterExplicit[key] = personFilterExplicit[key]);
 if (params.get("onlyUnknownNarrators") === "1") selectedFilters.narrator = new Set([unknownPersonValue]);
 if (params.get("onlyUnknownCollectors") === "1") selectedFilters.collector = new Set([unknownPersonValue]);
@@ -118,6 +119,7 @@ for (const key of filterKeys) {
   const values = [...new Set(allLegendProperties.map((properties) => properties[propertyForFilter[key]]).filter(Boolean))].sort((first, second) => (key === "collector" || key === "narrator") ? comparePersonNames(String(first), String(second)) : String(first).localeCompare(String(second), "lv", { numeric: true })).map(String);
   if (key === "narrator" || key === "collector") values.unshift(unknownPersonValue);
   filterOptionValues[key] = values;
+  if (params.get(`${key}Mode`) === "except") selectedFilters[key] = new Set(values.filter((value) => !selectedFilters[key].has(value)));
   const options = filterPanel.querySelector<HTMLElement>(`[data-map-filter="${key}"] .multi-options`)!;
   for (const value of values) {
     const label = document.createElement("label"), input = document.createElement("input"), text = document.createElement("span");
@@ -127,6 +129,8 @@ for (const key of filterKeys) {
       text.dataset.unknownPersonType = key;
       text.textContent = tr(unknownPersonKey[key]);
     } else text.textContent = key === "translation" ? tr(`map.translation.${value}`) : String(value);
+    // Names of people and places are data, even where one equals an interface text ("Sieviete").
+    if (key !== "translation") text.dataset.i18nSkip = "";
     if (key === "theme") {
       const properties = allLegendProperties.find((properties) => properties.themeLv === value)!;
       text.dataset.themeLv = properties.themeLv;
@@ -204,7 +208,8 @@ for (const key of personFilterKeys) if (params.get(`unknown${key === "narrator" 
 yearFromInput.value = params.get("yearFrom") || yearFromInput.min;
 yearToInput.value = params.get("yearTo") || yearToInput.max;
 includeUndated.checked = params.get("undated") !== "0";
-includeUnknownPlace.checked = params.get("unknownPlaces") !== "0";
+// A link that names places without this option means those places only.
+includeUnknownPlace.checked = params.has("unknownPlaces") ? params.get("unknownPlaces") !== "0" : !params.has("place");
 const css = (name: string) =>
     getComputedStyle(document.documentElement)
       .getPropertyValue(name)
@@ -263,7 +268,24 @@ let pointLinkOpacity: unknown = 0.28,
   pointBubbleOpacity: unknown = 0,
   pointBubbleStrokeOpacity: unknown = 0.76;
 mapStage.dataset.mapTheme = colors.dark ? "dark" : "light";
-const map = new maplibregl.Map({
+// Without WebGL, or when start-up fails, the page says so and stops offering controls that do nothing.
+const showMapFailure = () => {
+  for (const area of [filterPanel, ...mapStage.children]) if (area !== emptyState) (area as HTMLElement).inert = true;
+  const title = emptyState.querySelector<HTMLElement>("strong")!, retry = document.createElement("button"), texts = document.createElement("a");
+  title.dataset.i18n = "map.loadFailed";
+  retry.type = "button"; retry.dataset.i18n = "map.retry";
+  retry.addEventListener("click", () => location.reload());
+  texts.href = `${base}teksti/`; texts.dataset.i18n = "map.accessibleAlternative";
+  for (const element of [title, retry, texts]) element.textContent = tr(element.dataset.i18n!);
+  emptyState.setAttribute("role", "alert");
+  emptyState.replaceChildren(title, retry, texts);
+  emptyState.hidden = false;
+};
+const createMap = (options: maplibregl.MapOptions) => {
+  try { return new maplibregl.Map(options); }
+  catch (error) { showMapFailure(); throw error; }
+};
+const map = createMap({
   container,
   cooperativeGestures: true,
   center: initialCenter,
@@ -276,7 +298,7 @@ const map = new maplibregl.Map({
   ],
   attributionControl: false,
   style: {
-        glyphs: "https://fonts.openmaptiles.org/{fontstack}/{range}.pbf",
+        glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
         version: 8,
         sources: {},
         layers: [
@@ -417,25 +439,9 @@ const updateUrl = (push = false) => {
     ? url.searchParams.set("basemap", basemapStyle.value)
     : url.searchParams.delete("basemap");
   for (const key of filterKeys) {
-    if (key === "narrator" || key === "collector") {
-      if (personFilterExplicit[key]) {
-        url.searchParams.set(`${key}Mode`, "selection");
-        const value = [...selectedFilters[key]].join("|");
-        value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
-      } else {
-        url.searchParams.delete(`${key}Mode`);
-        url.searchParams.delete(key);
-      }
-      continue;
-    }
-    const value = [...selectedFilters[key]].join("|");
-    if (filterExplicit[key]) {
-      url.searchParams.set(`${key}Mode`, "selection");
-      value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
-    } else {
-      url.searchParams.delete(`${key}Mode`);
-      url.searchParams.delete(key);
-    }
+    const { mode, value } = filterParams(filterExplicit[key], selectedFilters[key], filterOptionValues[key]);
+    mode ? url.searchParams.set(`${key}Mode`, mode) : url.searchParams.delete(`${key}Mode`);
+    value ? url.searchParams.set(key, value) : url.searchParams.delete(key);
   }
   if(legendContext)url.searchParams.set('legend',legendContext);else url.searchParams.delete('legend');
   url.searchParams.set("yearFrom", yearFromInput.value);
@@ -801,9 +807,8 @@ const applyFilters = (save = true) => {
     if (year ? timeFilterActive && (year < from || year > to) : !includeUndated.checked) return false;
     if (filterExplicit.narrator && !selectedFilters.narrator.has(properties.narrator || unknownPersonValue)) return false;
     if (filterExplicit.collector && !selectedFilters.collector.has(properties.collector || unknownPersonValue)) return false;
-    if (!properties.placeName && !includeUnknownPlace.checked) return false;
+    if (properties.placeName ? filterExplicit.place && !selectedFilters.place.has(properties.placeName) : !includeUnknownPlace.checked) return false;
     return (!filterExplicit.theme || selectedFilters.theme.has(properties.themeLv)) &&
-      (!filterExplicit.place || selectedFilters.place.has(properties.placeName)) &&
       (!filterExplicit.volume || selectedFilters.volume.has(properties.volume)) &&
       (["translation"] as const).every(key => !filterExplicit[key] || selectedFilters[key].has(properties[key]));
   };
@@ -874,7 +879,8 @@ const renderLegend = (properties: LegendProperties) => {
   const mapped=pointDisplayFeatures.has(properties.id);
   const placeCount=placeProfileSelection(properties.placeId,placesAtCoordinates(properties.placeId).map(place=>place.properties),filteredFeatures.map(feature=>feature.properties),true).records.length;
   selectedId = null;
-  selectedPointCenter = null;
+  // The places view shows only the records of the selected centre, so it stays open around the legend.
+  selectedPointCenter = mapMode === "places" && mapped ? pointDisplayFeatures.get(properties.id).properties.centerKey : null;
   updatePointCenterSelection();
   selectPointLegend(mapped?properties.id:null);
   const english = document.documentElement.dataset.uiLang === "de",
@@ -1172,7 +1178,7 @@ const recolorNetwork = () => {
   networkNodes.forEach(node => node.color = networkColorFor(node));
   if (mapMode === "network") publishNetwork();
 };
-const recalculateNetwork = () => {
+const selectedNetwork = () => {
   const complete = completeNetwork();
   let selected = selectedNetworks.get(networkType.value);
   if (!selected || selected.features !== filteredFeatures) {
@@ -1181,7 +1187,10 @@ const recalculateNetwork = () => {
     selected = { features: filteredFeatures, graph, overview: graphOverviews.get(graph)! };
     selectedNetworks.set(networkType.value, selected);
   }
-  const graph = selected.graph;
+  return selected;
+};
+const recalculateNetwork = () => {
+  const selected = selectedNetwork(), graph = selected.graph;
   page.querySelector<HTMLAnchorElement>("[data-network-method]")!.href = `${base}par-projektu/#dati`;
   networkRecordCount = graph.recordCount;
   const { maxWeight } = networkScaleReferences.get(networkType.value)!;
@@ -1232,12 +1241,13 @@ const applyNetworkFocus = (hoveredId: string | null) => {
   map.setPaintProperty("network-nodes", "circle-stroke-opacity", focused ? ["case", ["==", ["get", "id"], id], 1, ["in", ["get", "id"], ["literal", related]], 0.82, dimmed] : stroke);
   map.setPaintProperty("network-nodes", "circle-stroke-width", activeNetworkNode ? ["case", ["==", ["get", "id"], activeNetworkNode], Math.max(2.4, 2.2 * Number(networkSize.value) / 100), Math.max(0.65, 1.55 * Number(networkSize.value) / 100)] : Math.max(0.65, 1.55 * Number(networkSize.value) / 100));
   const overviewOpacity = ["interpolate", ["linear"], ["get", "strength"], 0.1, 0.12, 0.75, 0.52];
-  const edgeOpacity = focused ? ["case", incident, ["interpolate", ["linear"], ["get", "strength"], 0.1, 0.65, 0.75, 1], ["*", overviewOpacity, 0.18]] : overviewOpacity;
+  const fadedOpacity = ["*", overviewOpacity, 0.45];
+  const edgeOpacity = focused ? ["case", incident, ["interpolate", ["linear"], ["get", "strength"], 0.1, 0.65, 0.75, 1], fadedOpacity] : overviewOpacity;
   const threadStrength = Number(networkIntensity.value) / 100;
   // The growing overlay hands a completed edge to the base layer at exactly
-  // the same opacity. Unrevealed edges stay hidden until their stroke grows.
+  // the same opacity. Its unrevealed edges stay hidden until their stroke grows.
   const opacity = networkMotionEnabled()
-    ? ['case', ['boolean', ['feature-state', 'traceDrawn'], false], networkMotionOpacity(), 0]
+    ? ['case', incident, ['case', ['boolean', ['feature-state', 'traceDrawn'], false], networkMotionOpacity(), 0], ["min", 1, ["*", fadedOpacity, threadStrength]]]
     : ["min", 1, ["*", edgeOpacity, threadStrength]];
   map.setPaintProperty("network", "line-opacity", opacity as any);
   map.setPaintProperty("network", "line-opacity-transition", {duration: networkMotionEnabled() ? 0 : 300});
@@ -1390,14 +1400,6 @@ const applyTheme = (preserveMapPalette = false) => {
   const displayStyle = effectivePointStyle(), pointStrength = Number(pointIntensity.value) / 100,
     scalePointOpacity = (value: number | unknown[]) => typeof value === "number" ? Math.min(1, value * pointStrength) : ["min", 1, ["*", value, pointStrength]];
   paint("background", "background-color", colors.water);
-  paint("land", "fill-color", colors.land);
-  paint("coast", "line-color", colors.coast);
-  paint("territory-boundaries", "line-color", colors.boundary);
-  paint("rivers", "line-color", colors.river);
-  paint("lakes", "fill-color", colors.waterFeature);
-  paint("city-dots", "circle-color", colors.city);
-  paint("city-labels", "text-color", colors.muted);
-  paint("city-labels", "text-halo-color", colors.halo);
   paint("place-labels", "text-color", colors.dark ? "#c9d3e3" : "#46566b");
   paint("place-labels", "text-halo-color", colors.dark ? "rgba(23,29,43,.65)" : "rgba(252,250,246,.65)");
   const corpusPointColor = ["coalesce", ["get", "categoryColor"], colors.green];
@@ -1515,20 +1517,34 @@ const applyTheme = (preserveMapPalette = false) => {
 };
 const openFreeMapLayers: { id: string; style: string; labels: boolean }[] = [];
 const applyBasemapStyle = () => {
-  if (!map.getLayer("land")) return;
+  if (!map.getLayer("place-labels")) return;
   const style = basemapStyle.value, geography = visible("geography") === "visible", labels = visible("labels") === "visible";
-  for (const id of ["land", "coast", "lakes", "rivers", "territory-boundaries", "city-dots", "city-labels"])
-    map.setLayoutProperty(id, "visibility", "none");
   map.setLayoutProperty("place-labels", "visibility", labels ? "visible" : "none");
   if (map.getLayer("network-node-labels")) map.setLayoutProperty("network-node-labels", "visibility", labels && mapMode === "network" ? "visible" : "none");
   map.setLayoutProperty("carto-streets", "visibility", style === "streets" && geography ? "visible" : "none");
   for (const layer of openFreeMapLayers)
     map.setLayoutProperty(layer.id, "visibility", layer.style === style && (layer.labels ? labels : geography) ? "visible" : "none");
 };
-map.on("load", async () => {
-  const region = await fetch(`${base}data/map/northern-europe.json`).then(
-    (response) => response.json(),
-  );
+// The background map is optional: legends are drawn without waiting for it, and stay when it fails.
+const addBasemaps = async () => {
+  const styles = await Promise.all(["dark", "fiord", "positron"].map(async (name) => {
+    const response = await fetch(`${base}data/map/openfreemap-${name}.json`);
+    if (!response.ok) throw new Error(`Map style ${name}: ${response.status}`);
+    return { name, style: await response.json() as maplibregl.StyleSpecification };
+  }));
+  const sharedStyle = styles[0].style;
+  if (typeof sharedStyle.sprite === "string") map.setSprite(sharedStyle.sprite);
+  for (const [id, source] of Object.entries(sharedStyle.sources)) map.addSource(`ofm-${id}`, source);
+  for (const { name, style } of styles) {
+    for (const layer of style.layers) {
+      const id = `ofm-${name}-${layer.id}`, labels = layer.type === "symbol" && Boolean(layer.layout?.["text-field"]);
+      map.addLayer({ ...layer, id, ...("source" in layer ? { source: `ofm-${layer.source}` } : {}), layout: { ...layer.layout, visibility: "none" } } as maplibregl.LayerSpecification, "heatmap");
+      openFreeMapLayers.push({ id, style: name, labels });
+    }
+  }
+  applyBasemapStyle();
+};
+const startMap = () => {
   const osmAttribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     addOsmSource = (id: string) => map.addSource(id, {
       type: "raster",
@@ -1538,19 +1554,6 @@ map.on("load", async () => {
       attribution: osmAttribution,
     });
   addOsmSource("carto-streets");
-  const openFreeMapStyles = await Promise.all(["dark", "fiord", "positron"].map(async (name) => ({
-    name, style: await fetch(`${base}data/map/openfreemap-${name}.json`).then(response => response.json()) as maplibregl.StyleSpecification,
-  })));
-  const sharedStyle = openFreeMapStyles[0].style;
-  map.setGlyphs(sharedStyle.glyphs);
-  if (typeof sharedStyle.sprite === "string") map.setSprite(sharedStyle.sprite);
-  for (const [id, source] of Object.entries(sharedStyle.sources)) map.addSource(`ofm-${id}`, source);
-  map.addSource("land", { type: "geojson", data: region.land });
-  map.addSource("coast", { type: "geojson", data: region.coast });
-  map.addSource("territory-boundaries", { type: "geojson", data: region.boundaries });
-  map.addSource("rivers", { type: "geojson", data: region.rivers });
-  map.addSource("lakes", { type: "geojson", data: region.lakes });
-  map.addSource("cities", { type: "geojson", data: region.cities });
   map.addSource("places", { type: "geojson", data: dataset.places });
   map.addSource("legends", {
     type: "geojson",
@@ -1601,84 +1604,6 @@ map.on("load", async () => {
     },
   });
   map.addLayer({ id: "carto-streets", type: "raster", source: "carto-streets", layout: { visibility: "none" } });
-  for (const { name, style } of openFreeMapStyles) {
-    for (const layer of style.layers) {
-      const id = `ofm-${name}-${layer.id}`, labels = layer.type === "symbol" && Boolean(layer.layout?.["text-field"]);
-      map.addLayer({ ...layer, id, ...("source" in layer ? { source: `ofm-${layer.source}` } : {}), layout: { ...layer.layout, visibility: "none" } } as maplibregl.LayerSpecification);
-      openFreeMapLayers.push({ id, style: name, labels });
-    }
-  }
-  map.addLayer({
-    id: "land",
-    type: "fill",
-    source: "land",
-    layout: { visibility: visible("geography") },
-    paint: { "fill-color": colors.land, "fill-opacity": 0.68 },
-  });
-  map.addLayer({
-    id: "coast",
-    type: "line",
-    source: "coast",
-    layout: { visibility: visible("geography"), "line-cap": "round" },
-    paint: {
-      "line-color": colors.coast,
-      "line-opacity": 0.28,
-      "line-width": 0.55,
-    },
-  });
-  map.addLayer({
-    id: "lakes",
-    type: "fill",
-    source: "lakes",
-    layout: { visibility: visible("geography") },
-    paint: { "fill-color": colors.waterFeature, "fill-opacity": 0.72 },
-  });
-  map.addLayer({
-    id: "rivers",
-    type: "line",
-    source: "rivers",
-    minzoom: 4,
-    layout: { visibility: visible("geography"), "line-cap": "round" },
-    paint: { "line-color": colors.river, "line-opacity": 0.3, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.35, 9, 0.8] },
-  });
-  map.addLayer({
-    id: "territory-boundaries",
-    type: "line",
-    source: "territory-boundaries",
-    minzoom: 4,
-    layout: { visibility: visible("geography"), "line-cap": "round" },
-    paint: { "line-color": colors.boundary, "line-opacity": 0.32, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.35, 9, 0.7], "line-dasharray": [2, 2.5] },
-  });
-  map.addLayer({
-    id: "city-dots",
-    type: "circle",
-    source: "cities",
-    layout: { visibility: visible("labels") },
-    paint: {
-      "circle-radius": 2.2,
-      "circle-color": colors.city,
-      "circle-opacity": 0.7,
-    },
-  });
-  map.addLayer({
-    id: "city-labels",
-    type: "symbol",
-    source: "cities",
-    layout: {
-      visibility: visible("labels"),
-      "text-field": ["get", "name"],
-      "text-size": ["interpolate", ["linear"], ["zoom"], 3, 9, 7, 12],
-      "text-offset": [0, 0.8],
-      "text-anchor": "top",
-      "text-allow-overlap": false,
-    },
-    paint: {
-      "text-color": colors.muted,
-      "text-halo-color": colors.halo,
-      "text-halo-width": 1.2,
-      "text-opacity": 0.76,
-    },
-  });
   map.addLayer({
     id: "heatmap",
     type: "heatmap",
@@ -2138,6 +2063,10 @@ map.on("load", async () => {
   }else if (selectedId) selectPlace(selectedId);
   updateCount();
   syncControls();
+};
+map.on("load", () => {
+  try { startMap(); } catch (error) { console.error(error); showMapFailure(); return; }
+  addBasemaps().catch(error => console.error(error));
 });
 map.on("click", "clusters", async (event) => {
   const feature = map.queryRenderedFeatures(event.point, {
@@ -2326,9 +2255,9 @@ page.querySelectorAll<HTMLInputElement>("[data-layer]").forEach((input) =>
       visibility = input.checked ? "visible" : "none",
       ids =
         name === "labels"
-          ? ["city-dots", "city-labels", "place-labels"]
+          ? ["place-labels"]
           : name === "geography"
-            ? ["land", "coast", "lakes", "rivers", "territory-boundaries", "carto-streets"]
+            ? ["carto-streets"]
           : name === "clusters"
             ? ["cluster-aura", "cluster-ring", "clusters", "cluster-hover", "cluster-count"]
           : name === "unmapped"
@@ -2538,6 +2467,7 @@ filterPanel.querySelectorAll<HTMLButtonElement>("[data-map-select-all], [data-ma
   if (key === "narrator" || key === "collector") personFilterExplicit[key] = !selectAll;
   selectedFilters[key].clear();
   filter.querySelectorAll<HTMLInputElement>('.multi-options input[type="checkbox"]').forEach((option) => option.checked = selectAll);
+  if (key === "place") includeUnknownPlace.checked = selectAll;
   applyFilters();
 }));
 const clearScope = (...names: string[]) => {
@@ -2622,7 +2552,9 @@ const exportSelection = (format: "csv" | "geojson" | "graphml") => {
   const csv = ["id,place,record_or_source_year,chapter,narrator,collector,volume,translation", ...rows.map((row) => [row.id, row.placeName, row.year || "", row.themeLv, row.narrator, row.collector, row.volume, row.translation].map((value) => `"${String(value).replaceAll('"', '""')}"`).join(","))].join("\n");
   const xml = (value: unknown) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   const relationshipField = networkType.value === "collectors" ? "collectors" : "themes";
-  const graphml = `<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"><key id="relationship" for="graph" attr.name="relationship_type" attr.type="string"/><key id="shared_ids" for="edge" attr.name="shared_metadata_ids" attr.type="string"/><key id="connections" for="node" attr.name="connection_count" attr.type="int"/><key id="name" for="node" attr.name="name" attr.type="string"/><key id="latitude" for="node" attr.name="latitude" attr.type="double"/><key id="longitude" for="node" attr.name="longitude" attr.type="double"/><key id="records" for="node" attr.name="record_count" attr.type="int"/><key id="theme" for="node" attr.name="dominant_theme" attr.type="string"/><key id="themes" for="node" attr.name="theme_count" attr.type="int"/><key id="kind" for="node" attr.name="entity_type" attr.type="string"/><key id="weight" for="edge" attr.name="record_count" attr.type="int"/><key id="ids" for="all" attr.name="legend_ids" attr.type="string"/><key id="shared" for="edge" attr.name="shared_${relationshipField}" attr.type="int"/><key id="strongest" for="edge" attr.name="strongest_shared_${relationshipField}" attr.type="string"/><graph id="teikas" edgedefault="undirected"><data key="relationship">${xml(networkType.value)}</data>${networkNodes.map((node) => `<node id="${xml(node.id)}"><data key="name">${xml(node.name)}</data><data key="latitude">${node.coordinates[1]}</data><data key="longitude">${node.coordinates[0]}</data><data key="records">${node.count}</data><data key="connections">${node.connectionCount}</data><data key="theme">${xml(node.dominantTheme)}</data><data key="themes">${node.plotCount}</data><data key="kind">${xml(node.kind || "place")}</data><data key="ids">${xml(node.legendIds.join(","))}</data></node>`).join("")}${networkEdges.map((edge) => `<edge id="${xml(edge.id)}" source="${xml(edge.fromId)}" target="${xml(edge.toId)}"><data key="weight">${edge.count || 0}</data><data key="ids">${xml((edge.legendIds || []).join(","))}</data><data key="shared">${edge.sharedCount}</data><data key="shared_ids">${xml(edge.strongest.map(item => item.key || item.plot).join(","))}</data><data key="strongest">${xml(edge.strongest.map((item) => item.plot).join(" · "))}</data></edge>`).join("")}</graph></graphml>`;
+  // networkNodes and networkEdges follow the filters only while the network is shown.
+  const graph = selectedNetwork().graph;
+  const graphml = `<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"><key id="relationship" for="graph" attr.name="relationship_type" attr.type="string"/><key id="shared_ids" for="edge" attr.name="shared_metadata_ids" attr.type="string"/><key id="connections" for="node" attr.name="connection_count" attr.type="int"/><key id="name" for="node" attr.name="name" attr.type="string"/><key id="latitude" for="node" attr.name="latitude" attr.type="double"/><key id="longitude" for="node" attr.name="longitude" attr.type="double"/><key id="records" for="node" attr.name="record_count" attr.type="int"/><key id="theme" for="node" attr.name="dominant_theme" attr.type="string"/><key id="themes" for="node" attr.name="theme_count" attr.type="int"/><key id="kind" for="node" attr.name="entity_type" attr.type="string"/><key id="weight" for="edge" attr.name="record_count" attr.type="int"/><key id="ids" for="all" attr.name="legend_ids" attr.type="string"/><key id="shared" for="edge" attr.name="shared_${relationshipField}" attr.type="int"/><key id="strongest" for="edge" attr.name="strongest_shared_${relationshipField}" attr.type="string"/><graph id="teikas" edgedefault="undirected"><data key="relationship">${xml(networkType.value)}</data>${graph.nodes.map((node) => `<node id="${xml(node.id)}"><data key="name">${xml(node.name)}</data><data key="latitude">${node.coordinates[1]}</data><data key="longitude">${node.coordinates[0]}</data><data key="records">${node.count}</data><data key="connections">${node.connectionCount}</data><data key="theme">${xml(node.dominantTheme)}</data><data key="themes">${node.plotCount}</data><data key="kind">${xml(node.kind || "place")}</data><data key="ids">${xml(node.legendIds.join(","))}</data></node>`).join("")}${graph.edges.map((edge) => `<edge id="${xml(edge.id)}" source="${xml(edge.fromId)}" target="${xml(edge.toId)}"><data key="weight">${edge.count || 0}</data><data key="ids">${xml((edge.legendIds || []).join(","))}</data><data key="shared">${edge.sharedCount}</data><data key="shared_ids">${xml(edge.strongest.map((item: { key?: string; plot: string }) => item.key || item.plot).join(","))}</data><data key="strongest">${xml(edge.strongest.map((item: { plot: string }) => item.plot).join(" · "))}</data></edge>`).join("")}</graph></graphml>`;
   const content = format === "csv" ? csv : format === "graphml" ? graphml : JSON.stringify(mapMode === "network" ? { relationshipType: networkType.value, nodes: graphCollections().nodes, edges: graphCollections().edges } : { type: "FeatureCollection", features: [...filteredFeatures, ...filteredUnmappedLegends.map(properties => ({ type: "Feature", geometry: null, properties }))] }, null, 2),
     blob = new Blob([content], { type: format === "csv" ? "text/csv;charset=utf-8" : format === "graphml" ? "application/graphml+xml;charset=utf-8" : "application/geo+json" }),
     link = document.createElement("a");

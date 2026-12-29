@@ -50,6 +50,7 @@
 .map-center-icon{position:relative;width:13px;height:13px;border:1.4px solid currentColor;border-radius:50%;background:radial-gradient(circle,currentColor 0 1.5px,transparent 1.8px)}.map-center-icon::before,.map-center-icon::after{content:"";position:absolute;inset:50% auto auto 50%;background:currentColor;transform:translate(-50%,-50%)}.map-center-icon::before{width:18px;height:1.2px}.map-center-icon::after{width:1.2px;height:18px}.map-center-icon{isolation:isolate}.map-center-icon::before,.map-center-icon::after{z-index:-1}
 .map-empty-state{position:absolute;z-index:5;left:50%;top:50%;width:min(330px,calc(100% - 2rem));transform:translate(-50%,-50%);padding:1rem;border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--raised),transparent 4%);box-shadow:0 16px 38px color-mix(in srgb,var(--navy),transparent 76%);text-align:center}.map-empty-state strong{display:block;font:500 1rem/1.4 var(--sans)}.map-empty-state button{min-height:36px;margin-top:.7rem;padding:0 .8rem;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--interaction-green)}
 .map-empty-state[hidden]{display:none!important}
+.map-empty-state a{display:block;margin-top:.7rem;color:var(--interaction-green);font:.85rem/1.5 var(--sans)}
 .corpus-map {
   position: absolute;
   inset: 0;

@@ -1479,6 +1479,16 @@
     "de": "Für diese Auswahl wurden keine Sagen gefunden.",
     "en": "No legends were found for this selection."
   },
+  "map.loadFailed": {
+    "lv": "Karti neizdevās ielādēt.",
+    "de": "Die Karte konnte nicht geladen werden.",
+    "en": "The map could not be loaded."
+  },
+  "map.retry": {
+    "lv": "Mēģināt vēlreiz",
+    "de": "Erneut versuchen",
+    "en": "Try again"
+  },
   "map.exportCsv": {
     "lv": "Eksportēt CSV",
     "de": "CSV exportieren",
