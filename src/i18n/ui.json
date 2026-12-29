@@ -704,6 +704,16 @@
     "de": "Nächste Sage",
     "en": "Next legend"
   },
+  "detail.previousResult": {
+    "lv": "Iepriekšējā teika rezultātos",
+    "de": "Vorherige Sage in den Ergebnissen",
+    "en": "Previous legend in the results"
+  },
+  "detail.nextResult": {
+    "lv": "Nākamā teika rezultātos",
+    "de": "Nächste Sage in den Ergebnissen",
+    "en": "Next legend in the results"
+  },
   "detail.copy": {
     "lv": "Kopēt teiku",
     "de": "Sage kopieren",
