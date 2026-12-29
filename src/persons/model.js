@@ -77,3 +77,9 @@ export function createDiscoveryOrder(profiles, random=Math.random) {
   return [profile.id,-Math.log(draw)/weight];
  }));
 }
+
+// Counts the minimum-legend slider stops at. A count from a link is kept even when it lies between them.
+export function minimumSteps(largest, requested=1) {
+ const steps=[1,2,3,4,5,7,10,15,20,30,50,100,200,500].filter(count=>count<=largest);
+ return [...new Set(Number.isInteger(requested)&&requested>1?[...steps,requested]:steps)].sort((a,b)=>a-b);
+}

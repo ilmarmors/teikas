@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {buildProfiles,matchingRecords,matchPerson,textsHref} from '../src/persons/model.js';
+import {buildProfiles,matchingRecords,matchPerson,textsHref,minimumSteps} from '../src/persons/model.js';
 import {decodeSelection,readSelection} from '../src/lib/selection.js';
 const read=name=>JSON.parse(readFileSync(`teikas_json/${name}.json`,'utf8'));
 const legends=read('legends'),collectors=read('collectors'),narrators=read('narrators');
@@ -118,4 +118,12 @@ test('place search and active filters must apply to the same legend records',()=
  assert.deepEqual(matchPerson(searchPerson,searchRecords,'Zeltiņa','Velni').records.map(r=>r.id),['riga']);
  assert.deepEqual(matchPerson(searchPerson,searchRecords,'Zeltiņa').places,[]);
  assert.deepEqual(matchPerson(searchPerson,searchRecords,'').records.map(r=>r.id),searchPerson.ids);
+});
+test('the minimum slider reaches every low count and keeps a count from a link',()=>{
+ assert.deepEqual(minimumSteps(569).slice(0,5),[1,2,3,4,5]);assert.deepEqual(minimumSteps(12,8),[1,2,3,4,5,7,8,10]);assert.deepEqual(minimumSteps(4,NaN),[1,2,3,4]);assert.deepEqual(minimumSteps(3,2),[1,2,3]);
+});
+test('pins are read again before a change and when another page has changed them',()=>{
+ const source=readFileSync('src/persons/browser.ts','utf8');
+ assert.match(source,/saved=readSaved\(\);add\?saved\.add\(id\):saved\.delete\(id\)/);
+ assert.match(source,/'storage',event=>\{if\(event\.key==='teikas-person-saved'\)reloadSaved\(\)/);assert.match(source,/event\.persisted\)reloadSaved\(\)/);
 });

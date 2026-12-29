@@ -1,5 +1,5 @@
 import type {AuthorityLink} from '../lib/garamantas';
-import {matchPerson,textsHref,explorationHrefs,sharedPersonSelectionUrl,createDiscoveryOrder} from './model.js';
+import {matchPerson,textsHref,explorationHrefs,sharedPersonSelectionUrl,createDiscoveryOrder,minimumSteps} from './model.js';
 import {decodeSelection} from '../lib/selection.js';
 type Lang='lv'|'de'|'en';
 const ui=JSON.parse(document.querySelector('#ui-translations')!.textContent||'{}') as Record<string,Record<Lang,string>>;
@@ -15,9 +15,14 @@ const names=new Map<string,Profile[]>();for(const p of profiles){const key=p.nam
 const el=<T extends HTMLElement=HTMLElement>(s:string)=>root.querySelector<T>(s)!;
 const query=el<HTMLInputElement>('[data-query]'),theme=el<HTMLSelectElement>('[data-theme-filter]'),place=el<HTMLSelectElement>('[data-place-filter]'),sort=el<HTMLSelectElement>('[data-sort]'),gender=el<HTMLSelectElement>('[data-gender]'),minimum=el<HTMLInputElement>('[data-minimum]'),savedOnly=el<HTMLInputElement>('[data-saved-only]');
 const params=new URLSearchParams(location.search);let role=params.get('role')||'',view=params.get('view')==='table'?'table':'list',page=Math.max(1,Number(params.get('page'))||1),focusId=params.get('person')||params.get('collector')||params.get('narrator')||'',selection=new Set(decodeSelection(params.get('selection')||'',profiles)),selectionOnly=params.has('selection'),filtered:Profile[]=[];
-let saved=new Set<string>();try{saved=new Set(JSON.parse(localStorage.getItem('teikas-person-saved')||localStorage.getItem('teikas-pins')||'[]').filter((id:string)=>peopleById.has(id)));}catch{}
+// Another tab or a later page may have changed the pins, so they are read again before every change.
+const readSaved=()=>{try{return new Set<string>(JSON.parse(localStorage.getItem('teikas-person-saved')||localStorage.getItem('teikas-pins')||'[]').filter((id:string)=>peopleById.has(id)));}catch{return new Set<string>();}};
+let saved=readSaved();
+// The slider moves over these counts; most people have only a few legends.
+const steps=minimumSteps(Math.max(...profiles.map(p=>p.ids.length)),Number(params.get('min')));minimum.max=String(steps.length-1);
+const minimumCount=()=>steps[Number(minimum.value)]??1;
 const expanded=new Set<string>(focusId?[focusId]:[]),size=20;
-query.value=params.get('q')||'';sort.value=[...sort.options].some(option=>option.value===params.get('sort'))?params.get('sort')!:'random';gender.value=params.get('gender')||'';minimum.value=String(Math.max(1,Number(params.get('min'))||1));savedOnly.checked=params.get('saved')==='1'||params.get('pinned')==='1';
+query.value=params.get('q')||'';sort.value=[...sort.options].some(option=>option.value===params.get('sort'))?params.get('sort')!:'random';gender.value=params.get('gender')||'';minimum.value=String(Math.max(0,steps.indexOf(Number(params.get('min')))));savedOnly.checked=params.get('saved')==='1'||params.get('pinned')==='1';
 const filterQuery=matchMedia('(max-width:850px)');let mobileFiltersOpen=Boolean(params.get('theme')||params.get('place')||params.get('gender')||params.get('min')||params.get('saved'));
 function updateFilterDrawer(){el('.filter-sidebar').classList.toggle('filters-open',mobileFiltersOpen);el('#people-filter-body').hidden=filterQuery.matches&&!mobileFiltersOpen;el('[data-filter-toggle]').setAttribute('aria-expanded',String(mobileFiltersOpen));}
 filterQuery.addEventListener('change',updateFilterDrawer);updateFilterDrawer();
@@ -31,8 +36,8 @@ const localExcerpt=(r:RecordRow)=>(language()==='de'?(r.excerptDe||r.excerptLv):
 const legendCount=(n:number)=>language()==='lv'?`${n} ${n%10===1&&n%100!==11?'teika':'teikas'}`:`${n} ${language()==='de'?(n===1?'Sage':'Sagen'):(n===1?'legend':'legends')}`;
 let excerptsLoaded=false,excerptsRequest:Promise<void>|null=null;
 function syncMinimum(){
- const count=Number(minimum.value),singular=new Intl.PluralRules(language()).select(count)==='one';
- el('[data-minimum-output]').textContent=count<=1?t().all:`${count}+`;
+ const count=minimumCount(),singular=new Intl.PluralRules(language()).select(count)==='one';
+ el('[data-minimum-output]').textContent=count<=1?t().all:`${count}+`;minimum.setAttribute('aria-valuetext',String(count));
  el('[data-minimum-help]').textContent=t()[singular?'minimumHelpOne':'minimumHelpOther'].replace('{count}',String(count));
 }
 function loadExcerpts(){
@@ -67,13 +72,13 @@ function syncPersonFilterMenus(){
  syncMinimum();
  minimum.setAttribute('aria-label',t().minimum);
  el('[data-person-download-label]').textContent=ui['browser.download'][language()];
- const hasSelection=Boolean(query.value.trim()||role||theme.value||place.value||gender.value||Number(minimum.value)>1||savedOnly.checked||focusId||selectionOnly);
+ const hasSelection=Boolean(query.value.trim()||role||theme.value||place.value||gender.value||minimumCount()>1||savedOnly.checked||focusId||selectionOnly);
  el<HTMLButtonElement>('[data-reset]').hidden=!hasSelection;
  el<HTMLButtonElement>('[data-copy-link]').hidden=!hasSelection;
  el('[data-copy-link]').dataset.tooltip=t().copyLink;
 }
 function syncUrl(){
- const next=new URLSearchParams();for(const [key,value] of Object.entries({q:query.value.trim(),role,theme:theme.value,place:place.value,sort:sort.value==='random'?'':sort.value,gender:gender.value,min:Number(minimum.value)>1?minimum.value:'',saved:savedOnly.checked?'1':'',view:view==='table'?'table':'',page:page>1?String(page):'',person:focusId,selection:[...selection].join(',')}))if(value)next.set(key,value);
+ const next=new URLSearchParams();for(const [key,value] of Object.entries({q:query.value.trim(),role,theme:theme.value,place:place.value,sort:sort.value==='random'?'':sort.value,gender:gender.value,min:minimumCount()>1?String(minimumCount()):'',saved:savedOnly.checked?'1':'',view:view==='table'?'table':'',page:page>1?String(page):'',person:focusId,selection:[...selection].join(',')}))if(value)next.set(key,value);
  if(selectionOnly)next.set('selection',[...selection].join(','));
  history.replaceState(null,'',`${location.pathname}${next.size?'?'+next:''}`);
 }
@@ -122,7 +127,7 @@ function render(){
  el('[data-saved-only-filter]').hidden=!saved.size;
  const effectiveView=mobileCards.matches?'list':view;
  const workspace=el('.people-workspace');workspace.dataset.view='list';workspace.dataset.personView=effectiveView;
- filtered=profiles.filter(p=>(!role||p.role===role)&&(!gender.value||(gender.value==='unknown'?!p.gender:p.gender===gender.value))&&p.ids.length>=Math.max(1,Number(minimum.value)||1)&&(!savedOnly.checked||saved.has(p.id))&&(!focusId||p.id===focusId)&&(!selectionOnly||selection.has(p.id))&&personMatch(p).records.length>0);
+ filtered=profiles.filter(p=>(!role||p.role===role)&&(!gender.value||(gender.value==='unknown'?!p.gender:p.gender===gender.value))&&p.ids.length>=minimumCount()&&(!savedOnly.checked||saved.has(p.id))&&(!focusId||p.id===focusId)&&(!selectionOnly||selection.has(p.id))&&personMatch(p).records.length>0);
  filtered.sort((a,b)=>{
   const pinned=Number(saved.has(b.id))-Number(saved.has(a.id));
   if(pinned)return pinned;
@@ -167,7 +172,7 @@ function translate(){
  root.querySelectorAll<HTMLElement>('[data-copy-aria]').forEach(node=>node.setAttribute('aria-label',t()[node.dataset.copyAria as keyof typeof copy.lv]));
  query.placeholder=t().searchPersonOrPlace+'…';document.title=`${t().title} – Teikas`;populateFilters();render();
 }
-function clear(){root.querySelectorAll<HTMLInputElement>('[data-person-filter-search]').forEach(input=>input.value='');query.value='';role='';theme.value='';place.value='';gender.value='';minimum.value='1';savedOnly.checked=false;focusId='';selection.clear();selectionOnly=false;page=1;expanded.clear();render();}
+function clear(){root.querySelectorAll<HTMLInputElement>('[data-person-filter-search]').forEach(input=>input.value='');query.value='';role='';theme.value='';place.value='';gender.value='';minimum.value='0';savedOnly.checked=false;focusId='';selection.clear();selectionOnly=false;page=1;expanded.clear();render();}
 // A search or filter looks through everyone again: combined with a single person it could only match that person.
 function changed(){focusId='';page=1;render();}
 query.addEventListener('input',changed);[theme,place,gender,minimum,savedOnly].forEach(input=>input.addEventListener('change',changed));
@@ -230,7 +235,7 @@ root.addEventListener('click',async event=>{
  if(target.dataset.removeScope){if(target.dataset.removeScope==='person')focusId='';else{selection.clear();selectionOnly=false;}page=1;render();query.focus({preventScroll:true});}
  if(target.hasAttribute('data-page')){page=Number(target.dataset.page);render();el('[data-result-status]').scrollIntoView({block:'start'});root.querySelector<HTMLInputElement>('[data-person-page-current]')?.focus({preventScroll:true});}
  if(target.hasAttribute('data-open-person')){event.preventDefault();const id=target.dataset.openPerson!,details=root.querySelector<HTMLDetailsElement>(`[data-detail="${id}"]`)!;details.open=!details.open;}
- if(target.hasAttribute('data-save')){const id=target.dataset.save!,previous=new Set(saved);saved.has(id)?saved.delete(id):saved.add(id);try{localStorage.setItem('teikas-person-saved',JSON.stringify([...saved]));page=1;render();root.querySelector<HTMLElement>(`[data-save="${id}"]`)?.focus({preventScroll:true});}catch{saved=previous;el('[data-feedback]').textContent=t().storageFailed;}}
+ if(target.hasAttribute('data-save')){const id=target.dataset.save!,previous=saved,add=!saved.has(id);saved=readSaved();add?saved.add(id):saved.delete(id);try{localStorage.setItem('teikas-person-saved',JSON.stringify([...saved]));page=1;render();root.querySelector<HTMLElement>(`[data-save="${id}"]`)?.focus({preventScroll:true});}catch{saved=previous;el('[data-feedback]').textContent=t().storageFailed;}}
  if(target.hasAttribute('data-copy-link')){try{await navigator.clipboard.writeText(savedOnly.checked?sharedPersonSelectionUrl(location.href,filtered.map(p=>p.id)):location.href);el('[data-feedback]').textContent=t().copied;}catch{el('[data-feedback]').textContent=t().copyFailed;}}
  if(target.hasAttribute('data-export')){
   el<HTMLDetailsElement>('[data-person-download]').open=false;
@@ -239,4 +244,6 @@ root.addEventListener('click',async event=>{
   const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='teikas-personas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
 });
+const reloadSaved=()=>{const next=readSaved();if(next.size===saved.size&&[...next].every(id=>saved.has(id)))return;saved=next;render();};
+window.addEventListener('storage',event=>{if(event.key==='teikas-person-saved')reloadSaved();});window.addEventListener('pageshow',event=>{if(event.persisted)reloadSaved();});
 window.addEventListener('ui-language-change',translate);populateFilters();choose(theme,params.get('theme')||'');choose(place,params.get('place')||'');translate();if(focusId)void refreshExcerpts();
