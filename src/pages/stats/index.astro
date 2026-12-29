@@ -6,9 +6,10 @@ const endpoint=import.meta.env.PUBLIC_FEEDBACK_ENDPOINT||'https://script.google.
 <BaseLayout title="Platformas statistika" description="TEIKAS komandas statistika un iesniegumu pārskats." noindex>
  <section class="section shell admin-stats" data-admin-stats data-endpoint={endpoint} data-i18n-skip>
   <h1 data-stat-copy="title">Platformas statistika</h1>
-  <form class="stats-login" data-stats-login>
+  {/* Until the script handles the form, the browser would send it itself, with the password in the address. */}
+  <form class="stats-login" method="post" data-stats-login>
    <label class="field"><span data-stat-copy="password">Parole</span><input type="password" name="password" required maxlength="256" autocomplete="current-password" /></label>
-   <button class="button" type="submit" data-stat-copy="signIn">Atvērt statistiku</button>
+   <button class="button" type="submit" disabled data-stat-copy="signIn">Atvērt statistiku</button>
   </form>
   <p class="search-help" data-stats-status role="status" aria-live="polite"></p>
   <div data-stats-workspace hidden>

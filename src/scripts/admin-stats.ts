@@ -14,14 +14,14 @@ const format=(n:number)=>n.toLocaleString(lang());
 let token='',days=7,activeTab='visits',state:Response|null=null,generation=0,busy=false;
 const pending=new Map<string,{resolve:(data:Response)=>void;reject:(error:Error)=>void;cleanup:()=>void}>();
 
-function send(action:string,values:Record<string,string>={}):Promise<Response>{
+function send(action:string,values:Record<string,string>={},timeout=90000):Promise<Response>{
  return new Promise((resolve,reject)=>{
   const id=crypto.randomUUID(),frame=document.createElement('iframe'),form=document.createElement('form');
   frame.name='stats-'+id;frame.hidden=true;frame.title='Statistics response';document.body.append(frame);
   form.method='post';form.target=frame.name;form.action=root.dataset.endpoint!;form.hidden=true;
   for(const [name,value] of Object.entries({action,requestId:id,clientUrl:location.href,...values})){const input=document.createElement('input');input.type='hidden';input.name=name;input.value=value;form.append(input);}
   document.body.append(form);
-  const timer=window.setTimeout(()=>{cleanup();reject(new Error('unavailable'));},90000);
+  const timer=window.setTimeout(()=>{cleanup();reject(new Error('unavailable'));},timeout);
   const cleanup=()=>{window.clearTimeout(timer);pending.delete(id);frame.remove();form.remove();};
   pending.set(id,{resolve,reject,cleanup});form.submit();form.remove();
  });
@@ -41,8 +41,14 @@ function clearPrivate(){generation++;token='';state=null;el('[data-stats-workspa
 async function load(){
  if(!token||busy)return;
  const current=token,version=generation;setBusy(true);message('loading');
- try{const data=await send('stats-read',{token:current,days:String(days)});if(version!==generation||token!==current)return;state=data;message('');render();}
- catch(error){if(version!==generation)return;const code=(error as Error).message;if(code==='unauthorized'){clearPrivate();message('expired');}else message('unavailable');}
+ // Reports do not wait for GoatCounter, which can take minutes. A receiver that does not know `part` returns both at once.
+ const read=async(part:string,timeout?:number)=>{const data=await send('stats-read',{token:current,days:String(days),part},timeout);if(version!==generation||token!==current)return null;state={...state,...data};return data;};
+ try{
+  const first=await read('reports');if(!first)return;render();
+  if(!('visits' in first)){if(!await read('visits',330000))return;render();}
+  message('');
+ }
+ catch(error){if(version!==generation)return;const code=(error as Error).message;if(code==='unauthorized'){clearPrivate();message('expired');}else{message('unavailable');if(state&&!state.visits){state.visits=null;render();}}}
  finally{setBusy(false);}
 }
 el<HTMLFormElement>('[data-stats-login]').addEventListener('submit',async event=>{
@@ -75,7 +81,7 @@ function render(){
  if(!state)return;
  const visits=state.visits;
  el('[data-stats-total]').textContent=visits?format(visits.total):'–';el('[data-stats-pages]').textContent=visits?format(visits.pageCount):'–';el('[data-stats-report-count]').textContent=format(state.reports?.total||0);
- el('[data-stats-visits-status]').textContent=visits?'':tr('visitsUnavailable');
+ el('[data-stats-visits-status]').textContent=visits===null?tr('visitsUnavailable'):'';
  const updatedAt=visits?.asOf||state.asOf;el('[data-stats-freshness]').textContent=updatedAt?tr('updated')+' '+new Date(updatedAt).toLocaleString(lang(),{timeZone:'Europe/Riga',dateStyle:'medium',timeStyle:'medium'})+' (Rīga)':'';
  if(visits){
   const points=visits.daily,max=Math.max(1,...points.map(day=>day.count));
@@ -88,8 +94,8 @@ function render(){
   el('[data-stats-sections]').innerHTML=rows(visits.sections.map(item=>({label:tr(item.key),count:item.count})).sort((a,b)=>b.count-a.count));
   el('[data-stats-popular]').innerHTML=rows(visits.pages.map(page=>({label:page.title,path:page.path,count:page.count})));
  }else{el<HTMLInputElement>('[data-stats-day]').disabled=true;['chart','chart-dates','sections','popular'].forEach(key=>el(`[data-stats-${key}]`).replaceChildren());el('[data-stats-day-label]').textContent='';}
- el('[data-stats-screens]').innerHTML=dimensionRows(visits?.screens,'screens');
- el('[data-stats-countries]').innerHTML=dimensionRows(visits?.countries,'countries');
+ el('[data-stats-screens]').innerHTML=visits===undefined?'':dimensionRows(visits?.screens,'screens');
+ el('[data-stats-countries]').innerHTML=visits===undefined?'':dimensionRows(visits?.countries,'countries');
  renderReports();window.dispatchEvent(new Event('lucide-refresh'));
 }
 function selectedDay(){const day=state?.visits?.daily[Number(el<HTMLInputElement>('[data-stats-day]').value)];if(!day)return;el('[data-stats-day-label]').textContent=new Date(day.day+'T12:00:00Z').toLocaleDateString(lang(),{timeZone:'Europe/Riga'})+' · '+format(day.count)+' '+tr('visits').toLocaleLowerCase();const all=state!.visits!.daily,index=Number(el<HTMLInputElement>('[data-stats-day]').value),max=Math.max(1,...all.map(item=>item.count)),point=el('[data-day-point]');point.setAttribute('cx',String(35+index/Math.max(1,all.length-1)*830));point.setAttribute('cy',String(190-day.count/max*160));}
@@ -106,3 +112,4 @@ function renderReports(){
 }
 el('[data-stats-report-search]').addEventListener('input',renderReports);
 window.addEventListener('ui-language-change',translate);translate();
+el<HTMLButtonElement>('[data-stats-login] button').disabled=false;
