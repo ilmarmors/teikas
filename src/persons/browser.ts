@@ -173,6 +173,16 @@ function changed(){focusId='';page=1;render();}
 query.addEventListener('input',changed);[theme,place,gender,minimum,savedOnly].forEach(input=>input.addEventListener('change',changed));
 root.querySelectorAll<HTMLInputElement>('[data-person-filter-search]').forEach(input=>input.addEventListener('input',syncPersonFilterMenus));
 minimum.addEventListener('input',syncMinimum);
+// An arrow key both moves to an option and selects it, so the menu stays open for browsing. Enter, Space or a click chooses and closes.
+let browsing=false;
+root.addEventListener('keydown',event=>{
+ const choice=(event.target as Element).closest<HTMLInputElement>('[data-person-filter-choice]');browsing=!!choice&&event.key.startsWith('Arrow');
+ if(!choice||event.key!=='Enter')return;
+ event.preventDefault();
+ if(choice.checked)closeFilterMenu(choice);else choice.click();
+});
+root.addEventListener('pointerdown',()=>{browsing=false;});
+function closeFilterMenu(option:HTMLElement){const menu=option.closest<HTMLDetailsElement>('[data-person-filter]')!;menu.open=false;menu.querySelector('summary')!.focus();}
 root.addEventListener('change',event=>{
  const choice=event.target as HTMLInputElement,key=choice.dataset.personFilterChoice;
  if(!key)return;
@@ -180,7 +190,9 @@ root.addEventListener('change',event=>{
  const menu=choice.closest<HTMLDetailsElement>('[data-person-filter]')!;
  select.value=choice.value;
  select.dispatchEvent(new Event('change',{bubbles:true}));
- menu.open=false;menu.querySelector('summary')!.focus();
+ // Filtering writes the options again, so the focus has to return to the chosen one.
+ if(browsing)menu.querySelector<HTMLInputElement>('[data-person-filter-choice]:checked')?.focus();
+ else closeFilterMenu(menu);
 });
 root.addEventListener('change',event=>{const input=event.target as HTMLInputElement;if(input.hasAttribute('data-person-page-current')){page=Math.max(1,Math.floor(Number(input.value)||1));render();}});
 root.addEventListener('keydown',event=>{if(event.key==='Enter'&&(event.target as HTMLElement).hasAttribute('data-person-page-current')){event.preventDefault();(event.target as HTMLInputElement).dispatchEvent(new Event('change',{bubbles:true}));return;}

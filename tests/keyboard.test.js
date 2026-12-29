@@ -56,3 +56,7 @@ test('focused nodes and connections keep a visible mark in the published styles'
  const folder=new URL('../build/_astro/',import.meta.url),scripts=readdirSync(folder).filter(name=>name.endsWith('.js')).map(name=>readFileSync(new URL(name,folder),'utf8')).join('\n');
  for(const part of ['.ml-network-nodes:has(.ml-network-node:focus-visible)+.ml-network-focus-ring{display:inline}','.ml-network-edge-hit:focus-visible{stroke:'])assert.ok(scripts.includes(part),part);
 });
+test('arrow keys do not close the filter menus of the persons page',()=>{
+ const source=readFileSync(new URL('../src/persons/browser.ts',import.meta.url),'utf8'),handler=source.slice(source.indexOf("key=choice.dataset.personFilterChoice"));
+ assert.match(handler.slice(0,700),/if\(browsing\)[^;]*:checked[^;]*focus\(\);\s*else closeFilterMenu\(menu\);/);
+});
