@@ -68,9 +68,10 @@ export function buildFreeNetwork(rows,fields=defaultFreeFields) {
 }
 
 // Count distinct neighbouring metadata values across all categories, including hidden ones.
+// Missing metadata is not a person or a place: it has no share and does not set the scale for the others.
 export function nodeConnectionSizes(rows) {
  const full=buildFreeNetwork(rows,freeFields),counts=new Map(),maximum=new Map();
  for(const edge of full.edges)for(const id of [edge.source,edge.target])counts.set(id,(counts.get(id)||0)+1);
- for(const node of full.nodes)maximum.set(node.field,Math.max(maximum.get(node.field)||0,counts.get(node.id)||0));
- return new Map(full.nodes.map(node=>[node.id,{connectionCount:counts.get(node.id)||0,connectionShare:(counts.get(node.id)||0)/(maximum.get(node.field)||1)}]));
+ for(const node of full.nodes)if(node.value!==UNKNOWN)maximum.set(node.field,Math.max(maximum.get(node.field)||0,counts.get(node.id)||0));
+ return new Map(full.nodes.map(node=>[node.id,{connectionCount:counts.get(node.id)||0,connectionShare:node.value===UNKNOWN?0:(counts.get(node.id)||0)/(maximum.get(node.field)||1)}]));
 }

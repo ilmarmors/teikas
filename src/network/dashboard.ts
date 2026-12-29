@@ -272,7 +272,7 @@ export function createDashboard(options: Options) {
   }
   if(button.dataset.previewMode){textMode=button.dataset.previewMode;render();root.querySelector<HTMLElement>(`[data-preview-mode="${textMode}"]`)?.focus({preventScroll:true});return;}
   if(button.hasAttribute('data-more-texts')){const scroll=root.querySelector('.ml-preview-scroll')?.scrollTop||0;previewSize+=12;render();const panel=root.querySelector('.ml-preview-scroll');if(panel)panel.scrollTop=scroll;return;}
-  if(button.hasAttribute('data-share-stats')){
+  if(button.hasAttribute('data-share-stats')||button.hasAttribute('data-copy-stats')){
    try{await navigator.clipboard.writeText(location.href);document.getElementById('ml-stats-status')!.textContent=tr('copied');}catch{document.getElementById('ml-stats-status')!.textContent=tr('copyFailed');}return;
   }
   if(button.hasAttribute('data-export-stats')){

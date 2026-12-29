@@ -55,3 +55,17 @@ test('single-category sizes use distinct connections to hidden metadata, not vis
  assert.equal(a.connectionCount,6);assert.equal(b.connectionCount,5);assert.ok(a.connectionShare>b.connectionShare);
  const repeated=nodeConnectionSizes([...sample,{...sample[0],id:'4'}]);assert.deepEqual(repeated.get(nodeId('collector','A')),a);
 });
+test('missing metadata does not set the scale of node sizes',()=>{
+ const sizes=nodeConnectionSizes(rows);
+ for(const field of ['collector','narrator','place']){
+  const shares=[...sizes].filter(([id])=>JSON.parse(id)[0]===field);
+  assert.equal(sizes.get(nodeId(field,UNKNOWN)).connectionShare,0,field);
+  assert.equal(Math.max(...shares.map(([,size])=>size.connectionShare)),1,field);
+ }
+});
+test('every copy-link button of the network and the overview has a handler',()=>{
+ for(const view of ['network','ml-index']){
+  const source=['network.ts','dashboard.ts'].map(file=>readFileSync(new URL(`../src/${view}/${file}`,import.meta.url),'utf8')).join('');
+  for(const [,name] of source.matchAll(/<button[^>]*? (data-(?:copy|share)-stats)/g))assert.ok(source.includes(`hasAttribute('${name}')`),`${view}: ${name}`);
+ }
+});
