@@ -468,6 +468,7 @@ export const dashboardCopy = {
 } as const;
 export const extraCopy = {
   "lv": {
+    "nodeKeys": "Ar bulttaustiņiem pārej no mezgla uz mezglu, rakstot nosaukumu – uz meklēto mezglu, ar Enter to atlasi. Atlasītā mezgla saistības ir sarakstā zem tīkla.",
     "multi": "Atlasīt vairākus mezglus",
     "match": "Apvienot atlasītos mezglus",
     "any": "Jebkurš atlasītais mezgls",
@@ -491,6 +492,7 @@ export const extraCopy = {
     }
   },
   "de": {
+    "nodeKeys": "Mit den Pfeiltasten geht es von Knoten zu Knoten, durch Eintippen eines Namens zum gesuchten Knoten, mit Enter wird er ausgewählt. Die Verbindungen des ausgewählten Knotens stehen in der Liste unter dem Netzwerk.",
     "multi": "Mehrere Knoten auswählen",
     "match": "Ausgewählte Knoten kombinieren",
     "any": "Mindestens ein ausgewählter Knoten",
@@ -514,6 +516,7 @@ export const extraCopy = {
     }
   },
   "en": {
+    "nodeKeys": "Use the arrow keys to move between nodes, type a name to jump to it, and press Enter to select it. The connections of the selected node are listed below the network.",
     "multi": "Select multiple nodes",
     "match": "Match selected nodes",
     "any": "Any selected node",
