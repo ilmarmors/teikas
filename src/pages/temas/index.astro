@@ -39,7 +39,7 @@ const actions = (theme: (typeof themes)[number], section?: string) => [
       {themes.map(theme => <details class="theme-chapter" data-theme-id={theme.id} data-volume={theme.volume} data-title-lv={theme.title.lv || ''} data-title-de={theme.title.de || theme.title.lv || ''}>
         <summary><i data-lucide="chevron-down"></i><span class="theme-name" data-i18n-skip data-theme-name>{theme.title.lv}</span><span class="theme-meta"><span class="theme-volume" data-volume-label></span><span class="theme-count">{theme.count.toLocaleString('lv-LV')} <span data-i18n="themes.records">teikas</span></span></span></summary>
         <div class="theme-body">
-          <nav class="theme-actions exploration-actions" aria-label="Skatīt tēmu" data-i18n-ariaLabel="themes.viewTheme">
+          <nav class="theme-actions exploration-actions" aria-label="Skatīt tēmu" data-i18n-ariaLabel="themes.viewTheme" data-i18n-aria-label="themes.viewTheme">
             {actions(theme).map(action => <a href={action.href} aria-label={action.label} data-tooltip={action.label} data-i18n-ariaLabel={action.key} data-i18n-dataTooltip={action.key}><i data-lucide={action.icon} aria-hidden="true"></i></a>)}
           </nav>
           <ul class="theme-sections">{theme.sections.map(section => <li data-theme-section data-title-lv={section.title.lv || ''} data-title-de={section.title.de || section.title.lv || ''}>
