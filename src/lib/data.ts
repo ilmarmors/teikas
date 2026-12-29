@@ -84,6 +84,9 @@ export function displayPersonName(person: Person | null | undefined): string {
   return /^(nezināms|unknown|unbekannt)$/iu.test(name) ? '' : formatPersonName(name);
 }
 
+// The source form "Surname, Name" for sorting and search; empty for the placeholder of an unknown person.
+export const catalogueName = (person: Person | null | undefined): string => displayPersonName(person) ? person!.fullName : '';
+
 function excerpt(value: string | null, length = 420): string {
   if (!value) return '';
   const clean = value.replace(/\s+/g, ' ').trim();
@@ -95,7 +98,7 @@ export const browseRecords = legends.map((legend) => ({
   placeId: legend.placeId ?? '', collectorId: legend.collectorId ?? '', narratorId: legend.narratorId ?? '',
   titleLv: legend.title.lv ?? '', titleDe: legend.title.de ?? '', place: legend.placeId ? placesById.get(legend.placeId)?.name ?? '' : '',
   collector: displayPersonName(collectorsById.get(legend.collectorId)), narrator: legend.narratorId ? displayPersonName(narratorsById.get(legend.narratorId)) : '',
-  collectorSort: collectorsById.get(legend.collectorId)?.fullName ?? '', narratorSort: legend.narratorId ? narratorsById.get(legend.narratorId)?.fullName ?? '' : '',
+  collectorSort: catalogueName(collectorsById.get(legend.collectorId)), narratorSort: legend.narratorId ? catalogueName(narratorsById.get(legend.narratorId)) : '',
   year: legendYear(legend), excerptLv: excerpt(legend.text.lv), excerptDe: excerpt(legend.text.de),
 }));
 
